@@ -1,25 +1,13 @@
 # Changelog
 
-## Unreleased
-
-- Raise interface text contrast to WCAG AA (4.5:1) and set the minimum font size to 11px.
-- Add a Failed count to the task summary.
-- Reduce the demo banner to one sentence.
-- Replace the delete icon with a labeled Delete or Withdraw button.
-- Add a progress stepper to task details that marks the stage where a failed task stopped. This adds the `failedStage` column and database schema version 2, with automatic migration.
-- Require MinerU for paper preprocessing and remove alternate-parser fallback configuration.
-- Add a prioritized deployment and acceptance TODO list with requirement IDs and completion criteria.
-- Clarify the limits of offline tests and startup checks for real MinerU and engine execution.
-- Verified 37 application tests and 14 controlled adapter tests after the MinerU-only update.
-
 ## 0.2.0
 
-- Added a Node.js and SQLite web application with PDF submission, shared task history, live and retained logs, independent reruns, and confirmed deletion or withdrawal.
-- Added sequential scheduling, process-group termination, restart handling, runtime limits, storage thresholds, and bounded credential-filtered logs.
-- Added checked output publication, read-only previews, individual downloads, and streamed ZIP archives.
-- Added an English interface with accessible forms, task details, and model selection.
-- Added the PTC integration profile, in-memory model configuration, provider-message adaptation, and startup integration checks.
-- Included controlled test fixtures, an explicit offline demonstration, application and adapter tests, and a sample PDF.
-- Packaged portable configuration examples, a conda environment specification, and setup, API, integration, requirements, and acceptance documentation.
+- Added a Node.js and SQLite web app for submitting research PDFs, following live logs and reopening past runs. Reruns keep separate logs and files.
+- Integrated the external Crafter engine and MinerU. The CPU Pipeline can parse PDFs without a GPU. Provider and model presets include MiniMax, and the form also accepts custom OpenAI-compatible endpoints.
+- Added file previews, individual downloads and ZIP archives. Failed tasks retain their logs and any published partial outputs.
+- Added a task progress indicator and a failed-task count. The progress indicator records where a failed task stopped, with an automatic migration to database schema version 2.
+- Improved interface text contrast and readability, simplified the demo banner, and labeled the actions for withdrawing queued tasks and deleting finished tasks.
+- Added sequential scheduling, runtime and storage limits, restart handling, and credential filtering for retained logs.
+- Included an offline demo with a sample PDF, configuration examples, and instructions for hosting the site or viewing the optional shared task history.
 
-Known limitations and uncompleted acceptance checks are documented in the README and testing guide.
+The testing guide lists the remaining deployment checks. [Deployment acceptance](docs/TESTING.md#deployment-acceptance)
