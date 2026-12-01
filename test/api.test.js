@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { startServer } from '../src/server.js';
+import { exportHistory, openHistory } from '../scripts/history-snapshot.mjs';
 import { validatePdf } from '../src/validation.js';
 import { samplePdf, upload, eventually } from './helpers.js';
 
@@ -33,6 +34,45 @@ test('unconfigured production reports integration unavailable and creates no pre
   assert.equal((await call('/api/config')).body.integration.ready, false);
   assert.equal((await call('/api/tasks', { method: 'POST', body: upload() })).status, 503);
   assert.equal(app.store.list().length, 0);
+});
+
+test('explicit snapshots show published task history independently, with optional PDFs', async t => {
+  const { app, call, submit, done, dataDir } = await application(t);
+  const source = (await submit('HISTORY_FIXTURE', remote)).body.task;
+  await done(source.id);
+  const failed = (await submit('FAIL_FIXTURE')).body.task;
+  await done(failed.id);
+  const prefix = '/api/tasks/' + source.id;
+  const sourceLog = (await call(prefix + '/logs')).body;
+  const sourceListing = (await call(prefix + '/outputs')).body;
+  const sourceCode = (await call(prefix + '/file?path=main.py')).body;
+  assert.equal((await call('/api/config')).body.historySnapshot, undefined);
+
+  for (const includePdfs of [false, true]) {
+    const directory = join(dataDir, includePdfs ? 'with-paper' : 'without-paper');
+    const ids = includePdfs ? [source.id] : [];
+    assert.equal(await exportHistory({ url: app.url, directory, ids, includePdfs }), includePdfs ? 1 : 2);
+    await assert.rejects(exportHistory({ url: app.url, directory }), { code: 'EEXIST' });
+    const viewer = await openHistory(directory, 0);
+    try {
+      const get = path => fetch(viewer.url + path);
+      assert.equal((await (await get('/api/config')).json()).historySnapshot.includesPdfs, includePdfs);
+      assert.equal((await (await get('/api/tasks')).json()).tasks.length, includePdfs ? 1 : 2);
+      assert.deepEqual(await (await get(prefix + '/logs')).json(), sourceLog);
+      assert.deepEqual(await (await get(prefix + '/outputs')).json(), sourceListing);
+      assert.equal(await (await get(prefix + '/file?path=main.py')).text(), sourceCode);
+      assert.equal((await get(prefix + '/archive.zip')).status, 200);
+      const pdf = await get(prefix + '/pdf');
+      if (includePdfs) assert.deepEqual(Buffer.from(await pdf.arrayBuffer()), samplePdf('HISTORY_FIXTURE'));
+      else assert.equal(pdf.status, 404);
+      assert.equal((await fetch(viewer.url + prefix, { method: 'DELETE' })).status, 405);
+      assert.equal((await fetch(viewer.url + prefix + '/rerun', { method: 'POST' })).status, 405);
+    } finally { await viewer.close(); }
+    assert.deepEqual((await readdir(directory)).sort(), ['history.json', 'tasks']);
+    assert.deepEqual(await readdir(join(directory, 'tasks', source.id, 'work')), ['outputs-sanitized']);
+    assert.ok(!(await readFile(join(directory, 'history.json'), 'utf8')).includes(key));
+    assert.equal(app.store.list().length, 2);
+  }
 });
 
 test('validates PDF structure and exact decimal 75 MB boundary', () => {

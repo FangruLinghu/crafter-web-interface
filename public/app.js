@@ -671,6 +671,10 @@
     addEventListener('pagehide', () => { $('api-key').value = ''; });
     try {
       state.config = await api('/api/config');
+      if (state.config.historySnapshot) {
+        document.querySelectorAll('[data-new-task], #rerun-button, #delete-button').forEach(el => { el.hidden = true; });
+        document.querySelector('.paper-links').hidden = !state.config.historySnapshot.includesPdfs;
+      }
       const { integration = {}, limits = {}, localModels = [] } = state.config;
       const integrationMessage = integration.demo
         ? integration.message || 'Demo mode: test scripts run the workflow without calling a model or the real Crafter engine, so no paper is implemented.'

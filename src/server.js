@@ -51,18 +51,32 @@ async function acquireLock(dataDir) {
 
 export async function startServer(options = {}) {
   const config = options.config ? normalizeConfig(options.config) : await loadConfig();
-  await mkdir(config.dataDir, { recursive: true, mode: 0o700 });
-  const unlock = await acquireLock(config.dataDir);
+  const snapshot = options.historySnapshot;
+  let unlock;
+  if (!snapshot) {
+    await mkdir(config.dataDir, { recursive: true, mode: 0o700 });
+    unlock = await acquireLock(config.dataDir);
+  }
   let store; let scheduler; let server; let closed = false;
   try {
-    store = new TaskStore(join(config.dataDir, 'tasks.sqlite'));
+    store = new TaskStore(snapshot ? ':memory:' : join(config.dataDir, 'tasks.sqlite'));
     const files = new TaskFiles(config);
-    await checkIntegration(config);
     scheduler = new Scheduler({ store, files, config });
-    await scheduler.start();
+    if (snapshot) {
+      for (const task of snapshot.tasks) {
+        files.paths(task.id); // Validate the ID before exposing any task paths.
+        if (!terminal(task.status) || task.processGroupId != null) throw new Error('History snapshots require finished tasks.');
+        store.insert(task);
+      }
+    } else {
+      await checkIntegration(config);
+      await scheduler.start();
+    }
     let creating = false;
     const clientConfig = () => {
       const result = publicConfig(config);
+      if (snapshot) return { ...result, historySnapshot: { includesPdfs: snapshot.includesPdfs },
+        integration: { ready: false, message: 'Viewing a read-only task history snapshot.' } };
       const execution = scheduler.status();
       if (!execution.ready && result.integration.ready) result.integration = { ...result.integration, ready: false, message: execution.reason || 'Execution is temporarily unavailable.' };
       return result;
@@ -126,6 +140,7 @@ export async function startServer(options = {}) {
         const hostname = new URL(`http://${host}`).hostname;
         if (!config.allowedHosts.includes(hostname)) throw new HttpError(403, 'Host is outside the restricted application configuration.');
         if (!['GET', 'HEAD'].includes(req.method)) {
+          if (snapshot) throw new HttpError(405, 'This history snapshot is read-only.');
           const expectedOrigin = config.publicOrigin || `${config.tlsCert ? 'https' : 'http'}://${host}`;
           if ((req.headers.origin && req.headers.origin !== expectedOrigin) || req.headers['sec-fetch-site'] === 'cross-site') throw new HttpError(403, 'Cross-site changes are not permitted.');
         }
@@ -162,7 +177,10 @@ export async function startServer(options = {}) {
               return json(res, 201, { task: await createTask({ bytes, name: task.paperName, fields, rerunOf: id }) });
             } finally { creating = false; }
           }
-          if (req.method === 'GET' && action === 'pdf') return await sendOriginal(res, task, url.searchParams.get('download') === '1');
+          if (req.method === 'GET' && action === 'pdf') {
+            if (snapshot && !snapshot.includesPdfs) throw new HttpError(404, 'Original papers were omitted from this snapshot.');
+            return await sendOriginal(res, task, url.searchParams.get('download') === '1');
+          }
           if (req.method === 'GET' && action === 'logs') {
             const bytes = await readRetained(id, 'log', config.logMaxBytes).catch(error => { if (error.status === 404) return Buffer.alloc(0); throw error; });
             const text = bytes.toString('utf8');
@@ -218,10 +236,10 @@ export async function startServer(options = {}) {
       const stopped = new Promise(resolveStopped => server.close(resolveStopped));
       server.closeIdleConnections();
       await scheduler.shutdown();
-      server.closeAllConnections(); await stopped; store.close(); await unlock();
+      server.closeAllConnections(); await stopped; store.close(); await unlock?.();
     };
     return { config, server, store, files, scheduler, close, url: `${config.tlsCert ? 'https' : 'http'}://${config.host === '::1' ? '[::1]' : config.host}:${address.port}` };
-  } catch (error) { await scheduler?.shutdown().catch(() => {}); store?.close(); server?.close(); await unlock(); throw error; }
+  } catch (error) { await scheduler?.shutdown().catch(() => {}); store?.close(); server?.close(); await unlock?.(); throw error; }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

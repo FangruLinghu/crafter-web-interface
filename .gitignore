@@ -1,6 +1,7 @@
 node_modules/
 .conda-env/
 var/
+*.crafter-history/
 config/server.json
 .env
 *.db

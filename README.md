@@ -48,6 +48,22 @@ For a host without a GPU, set `ptc.mineruDevice` to `cpu` and configure a shared
 
 See [Crafter integration](docs/CRAFTER_INTEGRATION.md) for adapter behavior, generic command integration, and deployment checks.
 
+## Optional shared task history
+
+On the `feature/history-snapshots` branch, export from a running Crafter Web instance and share the resulting directory. Teammates on the same branch can open it in a separate read-only viewer with Node.js 22.13 or later. The usual `npm start` continues to load local history.
+
+```sh
+# On the machine with the task history
+npm run history:export -- ./team.crafter-history
+
+# On the recipient's machine, after copying or unpacking the directory
+npm run history:open -- ./team.crafter-history
+```
+
+Open `http://127.0.0.1:3001` to browse the shared tasks, read their logs and download published files. The viewer uses an in-memory task index and works without MinerU or an API key.
+
+Export includes completed and failed tasks. To share a subset, append their task IDs to the export command. Original PDFs are optional with `--include-pdfs`. Set `--url` on export to select a source other than `http://127.0.0.1:3000`, or `--port` on open to choose another viewer port. Each export writes a new directory. To share all its files together, zip the directory and send the archive to your intended recipients.
+
 ## Offline demonstration
 
 ```sh

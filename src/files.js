@@ -13,7 +13,7 @@ const EXCLUDED_DIRECTORIES = new Set(['node_modules', '__pycache__', 'venv', 'en
 
 const RUNTIME_SOURCE = /^runtime\.(?:py|pyx|js|mjs|cjs|jsx|ts|tsx|c|h|cpp|cc|hpp|rs|go|java|sh|jl|r)$/i;
 
-function allowedSegments(relative, checkedCode) {
+export function allowedSegments(relative, checkedCode) {
   if (typeof relative !== 'string' || !relative || relative.includes('\0') || relative.includes('\\') || path.posix.isAbsolute(relative)) return false;
   const code = checkedCode && relative.startsWith('codebase/');
   return relative.split('/').every(segment => {
