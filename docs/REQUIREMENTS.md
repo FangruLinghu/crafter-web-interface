@@ -37,4 +37,6 @@ MinerU is the paper preprocessor. The local CPU run used real Pipeline weights w
 
 Implementation defaults are three hours of runtime, 2 GB per task, 10 GB total application data, and 1 GB minimum free space. These are configurable deployment choices, not fixed requirement values. Unfinished tasks do not resume automatically after restart. A withdrawn task with incomplete cleanup remains Failed and excluded from execution; retained papers and results are not automatically deleted to free space.
 
-The prioritized [README TODO list](../README.md#todo--deployment-acceptance) records remaining work and completion criteria. See also [Crafter integration](CRAFTER_INTEGRATION.md), [Testing and acceptance](TESTING.md), and the [API reference](API.md).
+The testing guide lists the checks that still require the target environment. [Deployment acceptance](TESTING.md#deployment-acceptance)
+
+[Crafter integration](CRAFTER_INTEGRATION.md) · [API reference](API.md)
