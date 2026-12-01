@@ -44,6 +44,8 @@ conda run -n crafter-web npm start
 
 The check verifies the configured repository's entry point and importable dependencies without calling a model. Passing it does not establish that MinerU assets, hardware, or the complete engine are operational. Supply a base URL, model name, and API key in the remote-mode form. Configure `localModels` on the server to enable an actual team-managed vLLM endpoint; none is included by default. Store service credentials in environment variables referenced by `apiKeyEnv`, never in configuration files.
 
+For a host without a GPU, set `ptc.mineruDevice` to `cpu` and configure a shared Pipeline model directory. See [CPU-only preprocessing](docs/CRAFTER_INTEGRATION.md#cpu-only-preprocessing).
+
 See [Crafter integration](docs/CRAFTER_INTEGRATION.md) for adapter behavior, generic command integration, and deployment checks.
 
 ## Offline demonstration
@@ -56,7 +58,7 @@ Upload [examples/sample-paper.pdf](examples/sample-paper.pdf) and select the wor
 
 ## Interface readability updates
 
-These changes are on the `daiheng-dev` branch. They change only the interface and do not affect task execution.
+These changes were merged from the `daiheng-dev` branch in [PR #1](https://github.com/FangruLinghu/crafter-web-interface/pull/1).
 
 - **Text contrast:** 63 text colors in `public/styles.css` were darkened to meet the WCAG AA contrast ratio of 4.5:1. Each color keeps its original hue. Examples are task dates, metadata labels, inactive tabs, file sizes, help text, and status badges, which previously measured 2.0–3.2:1. `--muted` changed from `#7a8683` to `#5f6b68`. White text on dark buttons is unchanged.
 - **Font sizes:** The smallest text is now 11px. Previously, text was as small as 7px. Text set at 7–10px is now 11px, and text set at 11px is now 12px.
@@ -69,27 +71,20 @@ These changes are on the `daiheng-dev` branch. They change only the interface an
   - The database schema version is now 2. Version 1 databases gain the column automatically at startup. Tasks that failed before the upgrade have no recorded stage, so the stepper marks the last step *Failed* with the note *Stage not recorded*.
   - Code: `src/store.js` (column, migration, recording), `public/app.js` (`stepStates` and `renderSteps`), `public/index.html` (`#task-steps`), and `public/styles.css` (`.task-steps`). The pulse animation on the current step stops when the system's reduced-motion setting is on.
 
-Verification: all 38 web tests pass. This includes a new test for `failedStage` recording and the version 1 to version 2 upgrade. Desktop and 375px phone layouts were checked in the browser in demo mode, with no horizontal overflow or clipped controls. A demo configuration with a deliberately failing generation step was used to check the stepper at each stage: queued, running, failed during generation, and completed. That run also confirmed the Failed count and the Withdraw label on a queued task.
+The interface update passed the 38 web tests available at that revision. This includes a new test for `failedStage` recording and the version 1 to version 2 upgrade. Desktop and 375px phone layouts were checked in the browser in demo mode, with no horizontal overflow or clipped controls. A demo configuration with a deliberately failing generation step was used to check the stepper at each stage: queued, running, failed during generation, and completed. That run also confirmed the Failed count and the Withdraw label on a queued task.
 
-## Current status and limits
+## Verification and deployment status
 
-The application includes task management and an adapter to the existing PTC entry point. The web suite passed 37 tests in a fresh Node.js 22.23.4 environment, and the MinerU adapter suite passed 14 controlled tests. These checks do not verify actual MinerU model execution or a complete paper-to-code run.
+On macOS, MinerU 2.7.6 parsed a 12-page research PDF using the CPU Pipeline backend and shared weights. The external Crafter partitioner read 14 sections and three figures. Task publication checks the planned files against the downloadable codebase and records a complete published inventory. Text previews show a bounded sample of large files.
 
-MinerU is required for paper preprocessing. Its real model assets, hardware/service setup, and real-paper output have not yet been validated. Full paper-to-code execution, actual vLLM access, target-Linux interruption recovery, and the five-second responsiveness target remain acceptance work. Figure analysis is disabled in the current single-model profile; enabling it is optional and needs separate configuration.
-
-Output publication currently uses conservative filename and directory filters. These can omit legitimate generated code, including files named `runtime.py` or files under `internal/`. This is an outstanding limitation of output access. A completed task also does not certify scientific correctness.
+On this paper DeepSeek planned 46 files and reached the 60-minute limit configured for that run with 18 partial files. The web interface retained the original PDF, previews and byte-checked downloads. The [acceptance record](docs/TESTING.md) includes the run times, provider failures, browser measurements and Linux recovery results. The [requirements mapping](docs/REQUIREMENTS.md) uses the identifiers in Group 8's submitted proposal.
 
 ## TODO — deployment acceptance
 
-- [ ] **P0 · Validate real MinerU preprocessing (FR-01–FR-04, NFR-05).** Provision the real assets and supported hardware or service; pass a research PDF through MinerU and verify the required v2 structure, page content, and referenced image files with the actual engine.
-- [ ] **P0 · Fix output exclusions (FR-04, FR-07).** Preserve legitimate generated files such as `runtime.py` and `internal/` while excluding private runtime data; require the published manifest, file list, individual downloads, and ZIP contents to match.
-- [ ] **P1 · Make setup reproducible (NFR-05, NFR-06).** Document compatible engine/MinerU dependencies, asset acquisition and locations, hardware requirements, and storage needs; reproduce the installation and checks in a clean conda environment.
-- [ ] **P1 · Complete a real remote run (FR-01–FR-08, FR-10).** Run a paper from upload through MinerU and Crafter to retained results, previews, and downloads using one supported remote provider.
-- [ ] **P1 · Complete an actual vLLM run (FR-02–FR-08).** Configure a team-managed model and verify the complete upload-to-download path without user-managed endpoint credentials.
-- [ ] **P1 · Test real execution failures (FR-03–FR-05, FR-07, FR-10, NFR-06).** Verify authentication/service errors, timeout descendants, storage thresholds, queue progress, partial results, retained logs, and downloads with the real integration.
-- [ ] **P1 · Verify privacy and Linux recovery (NFR-02–NFR-04).** Check stored records, logs, and downloads for credentials; validate HTTPS or SSH access and forced target-Linux restart cleanup before the next task starts.
-- [ ] **P2 · Finish browser and responsiveness checks (UC-01–UC-05, NFR-01).** Exercise submission, monitoring, history/files, rerun, and confirmed deletion/withdrawal in the browser; measure status/log visibility within five seconds under representative load.
-- [ ] **P2 · Prepare final deployment and demonstration (NFR-05, UC-01–UC-05).** Verify clean-server setup, publish the operating instructions, demonstrate the required workflows, and update the acceptance report with observed results and remaining limits.
+- [ ] Reproduce the engine environment and model provisioning on a clean target Linux server.
+- [ ] Exercise target-Linux forced interruption and process recovery, including queue continuation.
+- [ ] Run the complete workflow on the team-managed vLLM endpoint when the service becomes available.
+- [ ] Measure representative multi-visitor responsiveness and characterize provider failure modes and run-to-run variation for the final demonstration.
 
 ## Configuration and data
 
@@ -98,7 +93,7 @@ Selected defaults are configurable in `config/server.json`. Sizes use decimal by
 | Setting | Default | Purpose |
 | --- | ---: | --- |
 | `maxUploadBytes` | 75,000,000 | Maximum PDF size; cannot exceed 75 MB |
-| `taskTimeoutMs` | 3,600,000 | Runtime from the start of parsing, excluding queue time |
+| `taskTimeoutMs` | 10,800,000 | Three hours from the start of parsing, excluding queue time |
 | `terminationGraceMs` | 5,000 | Grace period before forced termination |
 | `maxTaskBytes` | 2,000,000,000 | Per-task retained and temporary files |
 | `maxTotalBytes` | 10,000,000,000 | Application data directory |

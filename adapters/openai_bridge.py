@@ -107,6 +107,7 @@ def anthropic_to_openai_messages(messages: list[dict], system: str = "") -> list
             continue
 
         text_blocks = []
+        reasoning = None
         calls = []
         results = []
         for block in content:
@@ -121,6 +122,8 @@ def anthropic_to_openai_messages(messages: list[dict], system: str = "") -> list
                 calls.append({"id": call_id, "type": "function", "function": {
                     "name": name, "arguments": json.dumps(arguments, ensure_ascii=False),
                 }})
+            elif kind == "reasoning_content" and role == "assistant":
+                reasoning = block["text"]
             elif kind == "tool_result":
                 if role != "user":
                     raise ValueError("Anthropic tool results must appear in user messages.")
@@ -142,6 +145,8 @@ def anthropic_to_openai_messages(messages: list[dict], system: str = "") -> list
             item = {"role": role, "content": text}
             if calls:
                 item["tool_calls"] = calls
+                if reasoning is not None:
+                    item["reasoning_content"] = reasoning
             elif role == "assistant" and message.get("tool_calls"):
                 item["tool_calls"] = message["tool_calls"]
             converted.append(item)
@@ -149,9 +154,11 @@ def anthropic_to_openai_messages(messages: list[dict], system: str = "") -> list
 
 
 def normalize_completion_kwargs(kwargs: dict) -> dict:
-    """Use the newer token parameter only for GPT-5+ and o-series models."""
+    """Apply model-specific parameters to both plain and tool requests."""
     normalized = dict(kwargs)
     model = str(normalized.get("model", "")).lower().rsplit("/", 1)[-1]
+    if model == "minimax-m3.1-flash":
+        normalized.setdefault("reasoning_effort", "low")
     newer_openai_model = re.match(r"^(?:gpt-(?:[5-9]|[1-9]\d+)(?:[.\-]|$)|o[1-9]\d*(?:[.\-]|$))", model)
     if newer_openai_model and "max_tokens" in normalized:
         previous = normalized.pop("max_tokens")
@@ -187,7 +194,11 @@ def extract_tool_response(response: Any) -> tuple[str, list[dict], list[dict], s
     stop_reason = {"tool_calls": "tool_use", "length": "max_tokens", "stop": "end_turn", "content_filter": "refusal"}.get(finish)
     if stop_reason is None:
         stop_reason = "tool_use" if tool_calls else "end_turn"
-    return text, tool_calls, [], stop_reason
+    # Reasoning-enabled providers may require this field on the next tool
+    # turn. Keep it in the engine's conversation history, outside visible text.
+    reasoning = _value(message, "reasoning_content")
+    history = [{"type": "reasoning_content", "text": reasoning}] if tool_calls and isinstance(reasoning, str) else []
+    return text, tool_calls, history, stop_reason
 
 
 class _CompletionProxy:

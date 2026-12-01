@@ -71,8 +71,24 @@
         <div id="form-error" class="notice error-notice" role="alert" hidden></div>
         <div id="upload-field"><label class="field-label" for="paper">Research paper <span>PDF · Up to <span id="upload-limit">75 MB</span></span></label><label id="upload-zone" class="upload-zone" for="paper"><span class="upload-symbol" aria-hidden="true">↥</span><strong id="upload-label">Choose a PDF</strong><span id="upload-description">Click to browse, or drop a file here</span><input id="paper" name="paper" type="file" accept="application/pdf,.pdf" required></label></div>
         <div id="rerun-paper" class="rerun-paper" hidden></div>
-        <fieldset class="mode-fieldset"><legend class="field-label">Model access</legend><div class="mode-picker"><label><input type="radio" name="mode" value="remote" checked><span><strong>Remote API</strong><small>OpenAI-compatible</small></span></label><label><input type="radio" name="mode" value="local"><span><strong>Local model</strong><small>Lab-managed vLLM</small></span></label></div></fieldset>
-        <div id="remote-fields" class="field-stack"><label class="field-label" for="base-url">API Base URL</label><input id="base-url" name="baseUrl" type="url" placeholder="https://api.example.com/v1" autocomplete="off" maxlength="2048" required><label class="field-label" for="model">Model name</label><input id="model" name="model" type="text" placeholder="Enter a model supported by your service" autocomplete="off" maxlength="256" required><label class="field-label" for="api-key">API key <span>For this task only</span></label><input id="api-key" name="apiKey" type="password" placeholder="Enter your API key" autocomplete="off" spellcheck="false" maxlength="4096" required><p class="field-help">Keys stay in server memory only while a task is queued or running. They are not saved in history, logs, or browser storage. Re-enter your key for each rerun.</p></div>
+        <fieldset class="mode-fieldset">
+          <legend class="field-label">Model access</legend>
+          <div class="mode-picker">
+            <label><input type="radio" name="mode" value="remote" checked><span><strong>Remote API</strong><small>OpenAI-compatible</small></span></label>
+            <!-- <label><input type="radio" name="mode" value="local"><span><strong>Local model</strong><small>Lab-managed vLLM</small></span></label> -->
+          </div>
+        </fieldset>
+        <div id="remote-fields" class="field-stack">
+          <label class="field-label" for="base-url">API Base URL</label>
+          <select id="base-url" name="baseUrl" required></select>
+          <input id="custom-url" class="custom-value" type="url" aria-label="Custom API base URL" placeholder="https://api.example.com/v1" autocomplete="off" maxlength="2048" hidden disabled>
+          <label id="model-label" class="field-label" for="model">Model name</label>
+          <select id="model" name="model" disabled></select>
+          <input id="custom-model" class="custom-value" type="text" aria-label="Custom model name" placeholder="Enter the model ID" autocomplete="off" maxlength="256" hidden disabled>
+          <label class="field-label" for="api-key">API key <span>For this task only</span></label>
+          <input id="api-key" name="apiKey" type="password" placeholder="Paste the key from your provider" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="4096" pattern=" *[\x21-\x7e]+ *" required>
+          <p class="field-help">Keys stay in server memory only while a task is queued or running. They are not saved in history, logs, or browser storage. Re-enter your key for each rerun.</p>
+        </div>
         <div id="local-fields" class="field-stack" hidden><label class="field-label" for="local-model">Lab model</label><select id="local-model" name="localModelId" disabled></select><p id="local-help" class="field-help">Models and service endpoints are configured by your lab administrator.</p></div>
         <div class="form-note"><span aria-hidden="true">◷</span><p>Tasks run one at a time. Queued tasks can be withdrawn. Parsing and generation cannot be cancelled manually; the server stops tasks that exceed the runtime limit.</p></div>
         <div class="modal-footer"><button class="button secondary" type="button" data-close-task>Cancel</button><button id="submit-task" class="button primary" type="submit">Submit task <span aria-hidden="true">↗</span></button></div>

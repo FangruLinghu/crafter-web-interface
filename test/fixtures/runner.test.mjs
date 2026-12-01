@@ -47,3 +47,11 @@ test('termination escalates for an entire task process group before resolving', 
 test('recovery refuses invalid persisted process identifiers', async () => {
   assert.equal((await recoverProcessGroup('test', -1)).safe, false);
 });
+
+test('PTC failure details survive conda diagnostics and redact the task credential', async () => {
+  const runner = new TaskProcess({ taskId: 'adapter-error-test', logger: { write() {} } });
+  const script = `console.error(JSON.stringify({event:'adapter_failed',error:'Model rejected ' + process.env.CRAFTER_API_KEY}));
+    console.error('conda command failed'); process.exitCode = 1;`;
+  await assert.rejects(runner.run({ adapter: 'ptc', command: process.execPath, args: ['-e', script] },
+    { work: process.cwd() }, 'private-test-key'), /Model rejected \[REDACTED\]/);
+});

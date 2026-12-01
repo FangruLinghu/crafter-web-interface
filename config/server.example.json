@@ -3,7 +3,7 @@
   "port": 3000,
   "dataDir": "var",
   "maxUploadBytes": 75000000,
-  "taskTimeoutMs": 3600000,
+  "taskTimeoutMs": 10800000,
   "terminationGraceMs": 5000,
   "monitorIntervalMs": 1000,
   "pollIntervalMs": 2000,

@@ -369,13 +369,37 @@
     return $('task-form').elements.mode.value;
   }
 
+  function setModelChoices(savedModel = '') {
+    const baseUrl = $('base-url').value;
+    const preset = state.config?.remotePresets?.find(item => item.baseUrl === baseUrl);
+    const models = preset?.models || [];
+    const select = $('model');
+    select.replaceChildren(...models.map(model => new Option(model, model)));
+    if (baseUrl) select.add(new Option('Custom model…', 'custom'));
+    else select.add(new Option('Choose a service first', ''));
+    if (savedModel) select.value = models.includes(savedModel) ? savedModel : 'custom';
+    $('custom-model').value = select.value === 'custom' ? savedModel : '';
+    select.setCustomValidity('');
+    $('custom-model').setCustomValidity('');
+  }
+
   function updateMode() {
     const remote = mode() === 'remote';
     $('remote-fields').hidden = !remote;
     $('local-fields').hidden = remote;
-    for (const id of ['base-url', 'model', 'api-key']) {
-      $(id).disabled = !remote;
-      $(id).required = remote;
+    const baseUrl = $('base-url').value;
+    const customUrl = baseUrl === 'custom';
+    const customModel = $('model').value === 'custom';
+    $('model').hidden = customUrl;
+    $('model-label').htmlFor = customUrl ? 'custom-model' : 'model';
+    $('custom-url').hidden = !customUrl;
+    $('custom-model').hidden = !customModel;
+    for (const [id, enabled] of [
+      ['base-url', remote], ['model', remote && Boolean(baseUrl) && !customUrl], ['api-key', remote],
+      ['custom-url', remote && customUrl], ['custom-model', remote && customModel],
+    ]) {
+      $(id).disabled = !enabled;
+      $(id).required = enabled;
     }
     if (!remote) $('api-key').value = '';
     $('local-model').disabled = remote || !(state.config?.localModels?.length);
@@ -405,13 +429,24 @@
     $('upload-description').textContent = 'Click to browse, or drop a file here';
     $('submit-task').textContent = task ? 'Create new task ↗' : 'Submit task ↗';
     notice('form-error', '');
-    if (task) {
-      $('task-form').elements.mode.value = task.mode;
-      $('base-url').value = task.baseUrl || '';
-      $('model').value = task.model || '';
-      $('local-model').value = task.localModelId || '';
-    } else if (state.config?.integration?.demo && state.config.localModels?.length) {
-      $('task-form').elements.mode.value = 'local';
+    const presets = state.config?.remotePresets || [];
+    const endpoint = $('base-url');
+    endpoint.replaceChildren(new Option('Choose a service', ''),
+      ...presets.map(item => new Option(`${item.label} · ${item.baseUrl}`, item.baseUrl)),
+      new Option('Custom URL…', 'custom'));
+    const savedUrl = task?.mode === 'remote' ? task.baseUrl : '';
+    if (savedUrl) endpoint.value = presets.some(item => item.baseUrl === savedUrl) ? savedUrl : 'custom';
+    else if (!presets.length) endpoint.value = 'custom';
+    $('custom-url').value = endpoint.value === 'custom' ? savedUrl : '';
+    setModelChoices(task?.mode === 'remote' ? task.model : '');
+    const localOption = $('task-form').querySelector('input[name="mode"][value="local"]');
+    if (localOption) {
+      if (task) {
+        $('task-form').elements.mode.value = task.mode;
+        $('local-model').value = task.localModelId || '';
+      } else if (state.config?.integration?.demo && state.config.localModels?.length) {
+        localOption.checked = true;
+      }
     }
     updateMode();
     $('task-dialog').showModal();
@@ -436,8 +471,8 @@
     const path = state.rerunId ? taskUrl(state.rerunId, '/rerun') : '/api/tasks';
     try {
       if (selectedMode === 'remote') {
-        fields.baseUrl = $('base-url').value.trim();
-        fields.model = $('model').value.trim();
+        fields.baseUrl = ($('base-url').value === 'custom' ? $('custom-url').value : $('base-url').value).trim();
+        fields.model = ($('model').value === 'custom' ? $('custom-model').value : $('model').value).trim();
         fields.apiKey = $('api-key').value;
       } else fields.localModelId = $('local-model').value;
       if (!state.rerunId) {
@@ -555,8 +590,9 @@
     $('task-dialog').addEventListener('cancel', () => { $('api-key').value = ''; });
     const requiredMessages = {
       paper: 'Choose one PDF file.',
-      'base-url': 'Enter the API base URL.',
-      model: 'Enter a model name.',
+      'base-url': 'Choose a service or a custom URL.',
+      'custom-url': 'Enter the API base URL.',
+      'custom-model': 'Enter a model name.',
       'api-key': 'Enter your API key.',
       'local-model': 'Choose an available lab model.',
     };
@@ -565,6 +601,7 @@
       const field = event.target;
       if (!field.validity) return;
       const message = field.validity.valueMissing ? requiredMessages[field.id] || 'Complete this field.'
+        : field.id === 'api-key' && field.validity.patternMismatch ? 'Paste only the API key from your provider. It must be a single ASCII token without spaces.'
         : field.validity.typeMismatch ? 'Enter a valid URL, such as https://api.example.com/v1.'
         : field.validity.tooLong ? `Use no more than ${field.maxLength} characters.`
         : 'Check this field and try again.';
@@ -579,6 +616,15 @@
     $('task-form').addEventListener('submit', submitTask);
     $('delete-form').addEventListener('submit', deleteTask);
     $('task-form').querySelectorAll('[name="mode"]').forEach((el) => el.addEventListener('change', updateMode));
+    $('base-url').addEventListener('change', () => {
+      $('api-key').value = '';
+      $('custom-url').value = '';
+      $('custom-url').setCustomValidity('');
+      setModelChoices();
+      updateMode();
+    });
+    $('custom-url').addEventListener('input', () => { $('api-key').value = ''; });
+    $('model').addEventListener('change', updateMode);
     $('paper').addEventListener('change', updateFileLabel);
     $('search').addEventListener('input', renderList);
     $('status-filter').addEventListener('change', renderList);
@@ -612,7 +658,7 @@
       zone.classList.remove('drag-over');
       if (event.dataTransfer.files.length !== 1) { notice('form-error', 'Each task accepts exactly one PDF.'); return; }
       $('paper').files = event.dataTransfer.files;
-      updateFileLabel();
+      $('paper').dispatchEvent(new Event('change', { bubbles: true }));
     });
     addEventListener('hashchange', () => {
       const id = readHash();

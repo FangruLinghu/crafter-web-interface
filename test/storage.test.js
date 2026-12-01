@@ -118,6 +118,30 @@ test('Storage checks include per-task files, total application files and free di
   await assert.rejects(files.assertCapacity(), error => error.status === 507 && /disk space/.test(error.message));
 });
 
+test('PTC publication verifies every planned file and keeps old unscanned paths private', async t => {
+  const files = new TaskFiles(configuration(await temporary(t)));
+  const id = randomUUID();
+  const { output, work } = await files.initTask(id);
+  const manifest = path.join(output, 'crafter-manifest.json');
+  await mkdir(path.join(output, 'codebase/internal'), { recursive: true });
+  await writeFile(path.join(output, 'codebase/internal/helpers.py'), 'def helper(): pass');
+  await writeFile(path.join(output, 'codebase/runtime.py'), 'def run(): pass');
+  await writeFile(path.join(output, 'codebase/internal/.env'), 'test-credential');
+  await writeFile(path.join(work, 'outputs-sanitized'), new Date().toISOString());
+  assert.deepEqual(await files.listOutputs(id), []);
+  await assert.rejects(files.outputPath(id, 'codebase/runtime.py'), { status: 403 });
+  await writeFile(manifest, JSON.stringify({ generated_files: ['internal/helpers.py', 'runtime.py'] }));
+  await files.sanitizeOutputs(id, ['test-credential']);
+  const entries = new Set((await files.listOutputs(id)).map(f => f.path));
+  assert.deepEqual([...entries], ['codebase/internal/helpers.py', 'codebase/runtime.py', 'crafter-manifest.json']);
+  assert.equal(await readFile(path.join(output, 'codebase/internal/.env'), 'utf8'), '[REDACTED]');
+  await files.verifyCrafterManifest(id, entries);
+  assert.deepEqual(JSON.parse(await readFile(manifest)).published_files, [...entries]);
+  entries.delete('codebase/runtime.py');
+  await assert.rejects(files.verifyCrafterManifest(id, entries), /unpublished generated files/);
+  await assert.rejects(readFile(manifest), { code: 'ENOENT' });
+});
+
 test('Retained PDF and log descriptor opens reject external symlinks/hardlinks and unsafe ancestors', async t => {
   const root = await temporary(t);
   const files = new TaskFiles(configuration(root));

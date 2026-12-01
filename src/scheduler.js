@@ -155,6 +155,7 @@ export class Scheduler {
       if (!outputs.length || expected.some((file) => !published.has(file))) {
         throw new Error('Crafter exited successfully but the expected output files are missing.');
       }
+      if (this.config.ptc) await this.files.verifyCrafterManifest(task.id, published);
       if (stopReason || this.stopping) throw new Error(stopReason || 'Server shutdown interrupted this task.');
       logger.write('[server] Completed: expected output files verified.\n');
       await logger.flush();

@@ -52,6 +52,12 @@ test('rejects invalid input/model/key/origin and keeps the history empty', async
   assert.equal((await call('/api/tasks', { method: 'POST', body: upload(Buffer.from('x')) })).status, 400);
   assert.equal((await call('/api/tasks', { method: 'POST', body: upload(samplePdf(), { mode: 'local', localModelId: 'unknown' }) })).status, 400);
   assert.equal((await call('/api/tasks', { method: 'POST', body: upload(samplePdf(), { ...remote, apiKey: '' }) })).status, 400);
+  for (const apiKey of ['测试字符', 'ascii\u200btoken', 'Bearer example-token', '\u00a0example-token', 'invalid\tkey']) {
+    const response = await call('/api/tasks', { method: 'POST', body: upload(samplePdf(), { ...remote, apiKey }) });
+    assert.equal(response.status, 400);
+    assert.match(response.body.error.message, /single ASCII token/);
+    assert.ok(!response.body.error.message.includes(apiKey));
+  }
   assert.equal((await call('/api/tasks', { method: 'POST', body: upload(samplePdf(), { ...remote, baseUrl: 'http://fixture.example/v1' }) })).status, 400);
   assert.equal((await call('/api/tasks', { method: 'POST', headers: { origin: 'https://malicious.example' }, body: upload() })).status, 403);
   assert.equal(app.store.list().length, 0);
@@ -98,6 +104,20 @@ test('remote-mode offline fixture publishes safe files, retained PDF, redacted l
   }
 });
 
+test('large text outputs offer a bounded preview and an intact full download', async t => {
+  const { call, submit, done } = await application(t, { maxPreviewBytes: 12 });
+  const { id } = (await submit('PREVIEW_FIXTURE', remote)).body.task;
+  assert.equal((await done(id)).status, 'Completed');
+  const root = '/api/tasks/' + id;
+  const output = (await call(root + '/outputs')).body.files.find(file => file.path === 'main.py');
+  assert.equal(output.previewable, true);
+  const preview = await call(root + '/preview?path=main.py');
+  assert.equal(preview.status, 200);
+  assert.equal(preview.body.truncated, true);
+  assert.equal(preview.body.text.length, 12);
+  assert.equal(Buffer.byteLength((await call(root + '/file?path=main.py')).body), output.size);
+});
+
 test('queued withdrawal is confirmed and atomic; active deletion is rejected; reruns are independent', async t => {
   const { call, submit, done, app } = await application(t);
   const first = (await submit('FIRST_FIXTURE', remote)).body.task;
@@ -112,6 +132,9 @@ test('queued withdrawal is confirmed and atomic; active deletion is rejected; re
   await done(first.id);
   const rerun = fields => call(`/api/tasks/${first.id}/rerun`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(fields) });
   assert.equal((await rerun({ ...remote, apiKey: '' })).status, 400);
+  const invalidKey = await rerun({ ...remote, apiKey: '测试字符' });
+  assert.equal(invalidKey.status, 400);
+  assert.match(invalidKey.body.error.message, /single ASCII token/);
   const repeated = await rerun(remote); assert.equal(repeated.status, 201);
   assert.notEqual(first.id, repeated.body.task.id);
   assert.equal(repeated.body.task.rerunOf, first.id);

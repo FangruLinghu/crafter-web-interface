@@ -14,6 +14,8 @@ Copy `config/ptc.example.json` to `config/server.json`, then configure:
 | `ptc.condaEnv` | Conda environment containing its dependencies |
 | `ptc.condaExecutable` | Conda executable name or deployment-specific path |
 | `ptc.parser` | `mineru`; the required paper-preprocessing implementation |
+| `ptc.mineruDevice` | `auto` uses the default Hybrid backend. `cpu` selects the CPU-only Pipeline backend. |
+| `ptc.mineruModelDir` | Optional path to an existing Pipeline model directory containing `models/`, shared across CPU tasks. Relative paths are resolved from the web repository. |
 | `ptc.skipDebug` | Whether to skip the original debug stage; defaults to false |
 
 Run from the web repository root:
@@ -27,21 +29,41 @@ The check imports the configured engine entry point and checks its interface and
 
 In the interface, select Remote API and enter an HTTPS base URL, model name, and API key. Keys are not prefilled from server credentials, and remote reruns require re-entry. Configure `localModels` to enable a real vLLM endpoint; the default list is empty. Use `apiKeyEnv` to reference server-managed credentials for a local service.
 
+### CPU-only preprocessing
+
+Set `ptc.mineruDevice` to `cpu` and point `ptc.mineruModelDir` at the root of a provisioned Pipeline model directory. For MinerU 2.7.6, a complete `opendatalab/PDF-Extract-Kit-1.0` snapshot is one such directory. The adapter uses those files as a shared local model source and keeps parser output in the task directory. This avoids downloading model weights into each task's storage quota. Restart the web server after editing the configuration.
+
+The adapter accepts native v2 content and converts MinerU 2.7's Pipeline output to the page-grouped format used by Crafter. The CPU setting applies to PDF preprocessing. Code generation still uses the remote API or the lab-managed model selected for the task.
+
+The macOS acceptance environment used Python 3.10, `mineru[pipeline]==2.7.6`, PyTorch 2.10.0 and the external engine's Python dependencies. After installing the engine requirements and the Pipeline extra, provision the weights once in the engine environment. The following command selects the model families used for the English acceptance paper.
+
+```sh
+hf download opendatalab/PDF-Extract-Kit-1.0 \
+  --revision ad64d73c843a04dc6dbfcbca9ba878b4fae795ee \
+  --include 'models/Layout/YOLO/doclayout_yolo_docstructbench_imgsz1280_2501.pt' \
+    'models/MFD/YOLO/yolo_v8_ft.pt' 'models/MFR/unimernet_hf_small_2503/*' \
+    'models/OCR/paddleocr_torch/ch_PP-OCRv5_*' 'models/ReadingOrder/layout_reader/*' \
+    'models/OriCls/paddle_orientation_classification/*' 'models/TabCls/paddle_table_cls/*' \
+    'models/TabRec/SlanetPlus/*' 'models/TabRec/UnetStructure/*'
+```
+
+Use the printed snapshot directory as `mineruModelDir`. The files used in the acceptance run totaled 1.99 GB outside task storage. Other OCR languages can require additional model files. See [the recorded environment and outcomes](TESTING.md).
+
 ## Processing and publication
 
-1. Parsing invokes the configured MinerU path for the uploaded PDF in a task-private directory. The adapter requires the resulting v2 page/item structure and referenced images consumed by the existing PartitionAgent. Real-paper output and asset/hardware execution still require acceptance validation.
+1. Parsing invokes the configured MinerU path for the uploaded PDF in a task-private directory. The adapter requires the resulting v2 page/item structure and referenced images consumed by the existing PartitionAgent. Each referenced local image must exist in the parsed task files.
 2. Running Crafter supplies the selected backend through in-memory configuration and invokes the existing CLI. Keys are passed in the process environment rather than generated YAML or JSON files.
-3. Original partition, gap, planning, generation, and debug components remain in the engine checkout. A protocol bridge translates Anthropic-style debug tool messages into OpenAI-compatible requests and adapts supported token-limit parameters.
+3. Original partition, gap, planning, generation, and debug components remain in the engine checkout. The adapter resolves numbered body references such as `Section 5` and `§5.1` against the parsed paper and supplies the matching text to Crafter's evidence validator. A protocol bridge translates Anthropic-style debug tool messages into OpenAI-compatible requests and adapts supported token-limit parameters. For `MiniMax-M3.1-Flash`, plain and tool requests default to `reasoning_effort="low"` so the model can spend more of the output budget on its answer.
 4. Engine memory, usage records, parser data, and temporary files remain under private `work/`. Generated-code subprocesses receive an environment with provider credentials removed. Wrapped background writers are awaited before publication.
 5. Checked code and selected planning artifacts are published under `outputs/codebase` and `outputs/planning`. The success manifest requires nonempty planned files and expected reproduction/dependency files; an upstream fallback script alone does not mark execution successful.
 
-Publication rejects links, sensitive runtime files, and unsafe paths. Conservative name filters can also reject legitimate generated files, including `runtime.py` and paths under `internal/`. This false-positive behavior remains an output-access limitation.
+After credential filtering, generated source such as `codebase/runtime.py` and modules under `codebase/internal/` can be downloaded. Private work files, credential filenames and unsafe links remain excluded. Before completing a PTC task the server verifies every planned file is published and adds the exact download inventory to `crafter-manifest.json` as `published_files`. Older tasks retain their original publication rules.
 
 The adapter does not provide operating-system isolation for the engine's debug tools. Use the restricted laboratory deployment intended for this application.
 
 ## Parser and model limitations
 
-- **MinerU:** required, with no alternate parser fallback. Actual model assets, supported hardware/service execution, and real-paper v2/image output have not been validated. A startup dependency check cannot substitute for these checks.
+- **MinerU:** required for all preprocessing. The CPU Pipeline profile has parsed a 12-page research paper on macOS. Its normalized page content and three figures were consumed by the external Crafter partitioner. The target Linux installation has separate provisioning requirements.
 - **Figure analysis:** disabled using the engine's existing `--no-vlm` option in the single-model profile. Enabling the optional VLM stage requires separate configuration and credentials; it is not a required application workflow.
 - **Debug:** enabled by default. Set `skipDebug: true` only as an explicit deployment choice. Any package installation attempted by the existing debug implementation uses its selected conda Python.
 - **Costs:** arbitrary provider pricing is unknown. Compatibility counters and unknown-price manifests are not billing estimates and do not imply a free run.
@@ -77,4 +99,4 @@ Remote endpoints require HTTPS by default. `remoteAllowedHosts` can restrict pro
 
 ## Acceptance status
 
-The web suite passed 36 tests in a fresh Node.js 22.23.4 environment. Earlier repository imports, controlled adapter tests, and a small remote-model connectivity request do not establish working MinerU execution. Actual MinerU model execution, complete paper-to-code generation, actual vLLM access, target-Linux forced-interruption recovery, and responsiveness under load remain unvalidated. See the [README TODO list](../README.md#todo--deployment-acceptance) and [Testing and acceptance](TESTING.md).
+The acceptance record includes the research PDF, engine revision, CPU configuration, real provider responses and browser/download checks. Target-Linux recovery and the team-managed vLLM endpoint still require their deployment environments. See [Testing and acceptance](TESTING.md).

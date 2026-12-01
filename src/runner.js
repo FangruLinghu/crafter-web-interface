@@ -175,7 +175,11 @@ export class TaskProcess {
       child.once('exit', (code, signal) => resolve({ code, signal }));
     });
     child.stdout.on('data', (chunk) => this.logger.write(chunk));
-    child.stderr.on('data', (chunk) => this.logger.write(chunk));
+    let adapterStderr = Buffer.alloc(0);
+    child.stderr.on('data', (chunk) => {
+      this.logger.write(chunk);
+      if (spec.adapter === 'ptc') adapterStderr = Buffer.concat([adapterStderr, chunk]).subarray(-16_384);
+    });
     if (child.pid) {
       this.groups.add(child.pid);
       try { await this.onSpawn(child.pid); }
@@ -192,7 +196,18 @@ export class TaskProcess {
     }
     if (this.stopped) throw new Error(this.stopReason);
     if (spawnError) throw new Error(`Unable to start processing command: ${spawnError.message}`);
-    if (result.code !== 0) throw new Error(`Processing command exited with ${result.signal ? `signal ${result.signal}` : `code ${result.code}`}.`);
+    if (result.code !== 0) {
+      // Conda can append diagnostics after the adapter's final JSON event.
+      for (const line of adapterStderr.toString('utf8').split('\n').reverse()) {
+        let event;
+        try { event = JSON.parse(line); } catch { continue; }
+        if (event?.event === 'adapter_failed' && typeof event.error === 'string' && event.error.trim()) {
+          const reason = secret ? event.error.replaceAll(secret, '[REDACTED]') : event.error;
+          throw new Error(reason.slice(0, 2000));
+        }
+      }
+      throw new Error(`Processing command exited with ${result.signal ? `signal ${result.signal}` : `code ${result.code}`}.`);
+    }
     return result;
   }
 }

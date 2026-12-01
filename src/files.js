@@ -1,5 +1,5 @@
 import { createReadStream, createWriteStream, constants } from 'node:fs';
-import { mkdir, lstat, readdir, realpath, rm, rename, statfs, open, writeFile, unlink } from 'node:fs/promises';
+import { mkdir, lstat, readdir, readFile, realpath, rm, rename, statfs, open, writeFile, unlink } from 'node:fs/promises';
 import { once } from 'node:events';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
@@ -11,9 +11,16 @@ const SENSITIVE = /^(?:credentials?|secrets?|api[_-]?keys?|runtime(?:[-_.].*)?|c
 const ARCHIVES = /\.(?:zip|tar|gz|tgz|7z|rar|bz2|xz)$/i;
 const EXCLUDED_DIRECTORIES = new Set(['node_modules', '__pycache__', 'venv', 'env', 'internal', 'preprocessing']);
 
-function allowedSegments(relative) {
+const RUNTIME_SOURCE = /^runtime\.(?:py|pyx|js|mjs|cjs|jsx|ts|tsx|c|h|cpp|cc|hpp|rs|go|java|sh|jl|r)$/i;
+
+function allowedSegments(relative, checkedCode) {
   if (typeof relative !== 'string' || !relative || relative.includes('\0') || relative.includes('\\') || path.posix.isAbsolute(relative)) return false;
-  return relative.split('/').every(segment => segment && segment !== '.' && segment !== '..' && !segment.startsWith('.') && !EXCLUDED_DIRECTORIES.has(segment.toLowerCase()) && !SENSITIVE.test(segment) && !ARCHIVES.test(segment));
+  const code = checkedCode && relative.startsWith('codebase/');
+  return relative.split('/').every(segment => {
+    if (!segment || segment.startsWith('.') || ARCHIVES.test(segment)) return false;
+    if (code && (['internal', 'preprocessing'].includes(segment.toLowerCase()) || RUNTIME_SOURCE.test(segment))) return true;
+    return !EXCLUDED_DIRECTORIES.has(segment.toLowerCase()) && !SENSITIVE.test(segment);
+  });
 }
 
 function inside(root, target) {
@@ -172,18 +179,25 @@ export class TaskFiles {
 
   async #outputRoot(id) {
     const locations = this.paths(id);
-    for (const directory of [this.tasksDir, locations.root, locations.output]) {
+    for (const directory of [this.tasksDir, locations.root, locations.work, locations.output]) {
       const info = await lstat(directory);
       if (info.isSymbolicLink() || !info.isDirectory()) throw new HttpError(403, 'Output location is not a permitted task directory.');
     }
-    return { locations, resolved: await realpath(locations.output) };
+    const marker = path.join(locations.work, 'outputs-sanitized');
+    // Older publications never scanned the newly supported code paths.
+    let checkedCode = false;
+    try {
+      const info = await lstat(marker);
+      checkedCode = info.isFile() && info.nlink === 1 && info.size === 2 && await readFile(marker, 'utf8') === 'v2';
+    } catch (error) { if (error.code !== 'ENOENT') throw error; }
+    return { locations, resolved: await realpath(locations.output), checkedCode };
   }
 
   async outputPath(id, relative) {
-    if (!allowedSegments(relative)) throw new HttpError(403, 'This output path is not permitted.');
     let context;
     try { context = await this.#outputRoot(id); }
     catch (error) { if (error.code === 'ENOENT') throw new HttpError(404, 'Output file was not found.'); throw error; }
+    if (!allowedSegments(relative, context.checkedCode)) throw new HttpError(403, 'This output path is not permitted.');
     let candidate = context.locations.output;
     const segments = relative.split('/');
     try {
@@ -205,14 +219,14 @@ export class TaskFiles {
     const visit = async (directory, prefix = '') => {
       for (const entry of await readdir(directory, { withFileTypes: true })) {
         const relative = prefix ? `${prefix}/${entry.name}` : entry.name;
-        if (!allowedSegments(relative)) continue;
+        if (!allowedSegments(relative, context.checkedCode)) continue;
         let info;
         const candidate = path.join(directory, entry.name);
         try { info = await lstat(candidate); } catch (error) { if (error.code === 'ENOENT') continue; throw error; }
         if (info.isSymbolicLink()) continue;
         if (info.isDirectory()) await visit(candidate, relative);
         else if (info.isFile() && info.nlink === 1) {
-          let previewable = textFile(relative) && info.size <= this.config.maxPreviewBytes;
+          let previewable = textFile(relative);
           if (previewable) {
             const handle = await open(candidate, 'r');
             try {
@@ -232,24 +246,25 @@ export class TaskFiles {
   async sanitizeOutputs(id, secrets = []) {
     const activeSecrets = [...new Set(secrets.filter(secret => typeof secret === 'string' && secret.length))];
     const locations = this.paths(id);
-    for (const directory of [this.tasksDir, locations.root, locations.work]) {
+    for (const directory of [this.tasksDir, locations.root, locations.work, locations.output]) {
       const info = await lstat(directory);
       if (!info.isDirectory() || info.isSymbolicLink()) throw new HttpError(403, 'Task workspace is not a permitted directory.');
     }
     await rm(path.join(locations.work, 'outputs-sanitized'), { force: true });
-    const removeNamedSecrets = async directory => {
+    const candidates = [];
+    const collect = async directory => {
       for (const entry of await readdir(directory, { withFileTypes: true })) {
         const candidate = path.join(directory, entry.name);
         if (activeSecrets.some(secret => entry.name.includes(secret))) {
           // Keeping a secret in a private filename would still persist it.
           await rm(candidate, { recursive: true, force: true });
-        } else if (entry.isDirectory() && !entry.isSymbolicLink()) await removeNamedSecrets(candidate);
+        } else if (entry.isDirectory()) await collect(candidate);
+        else if (entry.isFile() && (await lstat(candidate)).nlink === 1) candidates.push(candidate);
       }
     };
-    await removeNamedSecrets(locations.output);
-    const candidates = await this.listOutputs(id);
-    for (const entry of candidates) {
-      const source = await this.outputPath(id, entry.path);
+    // Excluded output files can also contain the active key, for example .env.
+    await collect(locations.output);
+    for (const source of candidates) {
       const temporary = path.join(locations.work, `sanitized-${randomUUID()}`);
       const result = await sanitizeFile(source, temporary, activeSecrets);
       if (result.binary) {
@@ -261,7 +276,24 @@ export class TaskFiles {
         }
       } else await rename(temporary, source);
     }
-    await writeFile(path.join(locations.work, 'outputs-sanitized'), new Date().toISOString(), { mode: 0o600 });
+    await writeFile(path.join(locations.work, 'outputs-sanitized'), 'v2', { mode: 0o600 });
+  }
+
+  async verifyCrafterManifest(id, published) {
+    const filename = await this.outputPath(id, 'crafter-manifest.json');
+    try {
+      const manifest = JSON.parse(await readFile(filename, 'utf8'));
+      const generated = manifest.generated_files;
+      if (!Array.isArray(generated) || !generated.length ||
+          generated.some(name => typeof name !== 'string' || !published.has('codebase/' + name))) {
+        throw new Error('The Crafter manifest lists missing or unpublished generated files.');
+      }
+      manifest.published_files = [...published];
+      await writeFile(filename, JSON.stringify(manifest, null, 2), { mode: 0o600 });
+    } catch (error) {
+      await unlink(filename);
+      throw error;
+    }
   }
 
   async outputsReady(id) {

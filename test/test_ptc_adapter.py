@@ -1,6 +1,6 @@
 """Offline adapter checks with mocked native MinerU output; no real parsing/model runs."""
 import asyncio
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 import importlib
 import io
 import json
@@ -51,8 +51,8 @@ class AdapterTests(unittest.TestCase):
         self.environment.stop()
         self.temporary.cleanup()
 
-    def preprocess(self, runner):
-        args = adapter.argument_parser().parse_args(['preprocess'])
+    def preprocess(self, runner, *options):
+        args = adapter.argument_parser().parse_args(['preprocess', *options])
         with patch.object(adapter.subprocess, 'run', side_effect=runner), redirect_stdout(io.StringIO()):
             adapter.preprocess(args)
         return json.loads((self.work / 'parsed/paper_content_list_v2.json').read_text())
@@ -92,6 +92,90 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual([section['title'] for section in result['sections']], ['1 Introduction', '2 Methods'])
         self.assertEqual(result['images'][0]['path'], 'images/figure.png')
 
+    def test_cpu_pipeline_converts_legacy_output_with_pages_and_images(self):
+        model_dir = self.root / 'shared model files'
+        (model_dir / 'models').mkdir(parents=True)
+        os.environ['MINERU_DEVICE_MODE'] = 'mps'
+
+        def legacy_parser(command, *, env, **kwargs):
+            self.assertEqual(command[command.index('-b') + 1], 'pipeline')
+            self.assertEqual(command[command.index('--device') + 1], 'cpu')
+            self.assertEqual(env['MINERU_DEVICE_MODE'], 'cpu')
+            self.assertEqual(env['MINERU_MODEL_SOURCE'], 'local')
+            self.assertNotIn('CRAFTER_API_KEY', env)
+            self.assertEqual(json.loads(Path(env['MINERU_TOOLS_CONFIG_JSON']).read_text()),
+                             {'models-dir': {'pipeline': str(model_dir)}})
+            folder = Path(command[command.index('-o') + 1]) / 'input/auto'
+            (folder / 'images').mkdir(parents=True)
+            (folder / 'images/figure.png').write_bytes(b'image fixture')
+            (folder / 'input_middle.json').write_text(json.dumps({'pdf_info': [{}, {}, {}]}))
+            (folder / 'input_content_list.json').write_text(json.dumps([
+                {'type': 'text', 'text': '1 Introduction', 'text_level': 1, 'page_idx': 0},
+                {'type': 'text', 'text': 'Methods and results', 'page_idx': 0},
+                {'type': 'image', 'image_caption': ['Figure 1'], 'img_path': 'images/figure.png', 'page_idx': 1},
+                {'type': 'table', 'table_body': '<table></table>', 'page_idx': 1},
+                {'type': 'equation', 'text': '$$ x = 1 $$', 'page_idx': 1},
+            ]))
+            return SimpleNamespace(returncode=0)
+
+        content = self.preprocess(legacy_parser, '--mineru-backend', 'pipeline', '--mineru-device', 'cpu',
+                                  '--mineru-model-dir', str(model_dir))
+        self.assertEqual([[item['type'] for item in page] for page in content],
+                         [['title', 'paragraph'], ['image', 'table', 'equation_interline'], []])
+        self.assertEqual(content[0][0]['content']['level'], 1)
+        self.assertEqual(content[1][0]['content']['image_source']['path'], 'images/figure.png')
+        self.assertEqual(content[1][1]['content']['html'], '<table></table>')
+        self.assertEqual(content[1][2]['content']['math_content'], 'x = 1')
+        self.assertEqual((self.work / 'parsed/images/figure.png').read_bytes(), b'image fixture')
+        self.assertEqual(json.loads((self.work / 'preprocessing.json').read_text())['device'], 'cpu')
+
+    def test_numbered_reference_uses_local_body_before_external_lookup(self):
+        if not (CRAFTER_REPO / 'src/agents/gap_agent.py').is_file():
+            self.skipTest('Real Crafter checkout is unavailable.')
+        sys.path.insert(0, str(CRAFTER_REPO))
+        from src.agents.gap_agent import GapAgent
+        from src.memory.global_memory import GlobalMemory
+        from section_lookup import install_section_lookup
+
+        class WebGapAgent(GapAgent):
+            pass
+
+        install_section_lookup(WebGapAgent)
+        agent = WebGapAgent(GlobalMemory(str(self.work / 'memory')), output_dir=str(self.work))
+
+        def paragraph(text):
+            return {'type': 'paragraph', 'content': {'paragraph_content': [{'type': 'text', 'content': text}]}}
+
+        def heading(text):
+            return {'type': 'title', 'content': {'title_content': [{'type': 'text', 'content': text}]}}
+
+        partitions = [
+            {'title': '5 Details of learning', 'section_role': 'body', 'items': [
+                paragraph('Use momentum 0.9.'), heading('5.1 Optimizer'), paragraph('Use SGD.'),
+                heading('5.10 Schedule'), paragraph('Lower the learning rate.')]},
+            {'title': '5.2. Batches', 'section_role': 'body', 'items': [paragraph('Use 128 samples.')]},
+            {'title': '50 Other', 'section_role': 'body', 'items': [paragraph('Different section.')]},
+            {'title': '5 Appendix', 'section_role': 'appendix', 'items': [paragraph('Different source.')]},
+            {'title': '5 References', 'section_role': 'references', 'items': [paragraph('Bibliography.')]},
+            {'title': 'S Supplement', 'section_role': 'appendix', 'items': [paragraph('Appendix evidence.')]},
+        ]
+        gap = {'id': 'gap_001', 'internal_ref': 'Section 5'}
+        with patch('src.agents.gap_agent.s2.search_by_title') as search:
+            self.assertIsNone(asyncio.run(agent._load_missing_official_target_source(partitions, [gap])))
+            result = asyncio.run(agent._resolve_gap(gap, partitions))
+            search.assert_not_called()
+        self.assertEqual(result['resolution_status'], 'pending_validation')
+        source = result['source_candidate']
+        self.assertEqual(source['source_type'], 'target_paper')
+        self.assertEqual(source['source_sections'], ['5 Details of learning', '5.1 Optimizer', '5.10 Schedule', '5.2. Batches'])
+        self.assertEqual(source['internal_text'].split('\n\n'),
+                         ['Use momentum 0.9.', 'Use SGD.', 'Lower the learning rate.', 'Use 128 samples.'])
+        for ref in ['5.1', 'Sec. 5.1', '§5.1']:
+            with self.subTest(ref=ref):
+                self.assertEqual(agent._resolve_from_appendix(ref, partitions)['internal_text'], 'Use SGD.')
+        self.assertIsNone(agent._resolve_from_appendix('Sec. 6', partitions))
+        self.assertTrue(agent._resolve_from_appendix('Appendix S', partitions)['from_appendix'])
+
     def test_mineru_failure_and_zero_exit_without_output_never_fall_back(self):
         with self.assertRaisesRegex(adapter.AdapterError, 'exited with code 3'):
             self.preprocess(lambda *args, **kwargs: SimpleNamespace(returncode=3))
@@ -109,6 +193,28 @@ class AdapterTests(unittest.TestCase):
         with self.assertRaisesRegex(adapter.AdapterError, 'invalid JSON'):
             self.preprocess(malformed)
         self.assertFalse((self.work / 'parsed/paper_content_list_v2.json').exists())
+
+    def test_native_mineru_reference_requires_a_task_local_image(self):
+        def missing_image(command, **kwargs):
+            result = self.native_parser(command, **kwargs)
+            (self.work / 'mineru/input/hybrid_auto/images/figure.png').unlink()
+            return result
+        with self.assertRaisesRegex(adapter.AdapterError, 'missing or invalid image'):
+            self.preprocess(missing_image)
+
+    def test_model_failures_report_the_provider_status_without_echoing_credentials(self):
+        for status, description in [(401, 'authentication'), (402, 'balance'), (429, 'quota'), (503, 'service error')]:
+            with self.subTest(status=status):
+                error = RuntimeError(os.environ['CRAFTER_API_KEY'])
+                error.status_code = status
+                output = io.StringIO()
+                with patch.object(adapter, 'run', side_effect=error), redirect_stderr(output):
+                    self.assertEqual(adapter.main(['run']), 1)
+                event = json.loads(output.getvalue())
+                self.assertEqual(event['event'], 'adapter_failed')
+                self.assertIn(description, event['error'])
+                self.assertIn(str(status), event['error'])
+                self.assertNotIn(os.environ['CRAFTER_API_KEY'], event['error'])
 
     def test_v1_content_and_generated_path_traversal_are_rejected(self):
         with self.assertRaisesRegex(adapter.AdapterError, 'nested page/item'):
@@ -286,6 +392,13 @@ class BridgeTests(unittest.TestCase):
         tool = bridge.anthropic_tools_to_openai([{'name': 'read_file', 'description': 'Read a file', 'input_schema': {'type': 'object'}}])[0]
         self.assertEqual(tool['function']['parameters'], {'type': 'object'})
 
+    def test_low_reasoning_default_is_specific_to_minimax_flash(self):
+        request = {'model': 'MiniMax-M3.1-Flash', 'max_tokens': 4096}
+        self.assertEqual(bridge.normalize_completion_kwargs(request), {**request, 'reasoning_effort': 'low'})
+        self.assertEqual(bridge.normalize_completion_kwargs({**request, 'reasoning_effort': 'medium'})['reasoning_effort'], 'medium')
+        for model in ['MiniMax-M3', 'deepseek-flash', 'gpt-4.1']:
+            self.assertNotIn('reasoning_effort', bridge.normalize_completion_kwargs({'model': model}))
+
     def test_token_parameter_mapping_and_truncated_tool_arguments(self):
         for model in ['gpt-5-nano', 'gpt-6.1', 'o3-mini']:
             converted = bridge.normalize_completion_kwargs({'model': model, 'max_tokens': 100})
@@ -295,6 +408,17 @@ class BridgeTests(unittest.TestCase):
         response = {'choices': [{'finish_reason': 'length', 'message': {'content': '', 'tool_calls': [
             {'id': 'call-1', 'function': {'name': 'read_file', 'arguments': '{"path":'}}]}}]}
         self.assertEqual(bridge.extract_tool_response(response), ('', [], [], 'max_tokens'))
+
+    def test_tool_turn_preserves_provider_reasoning_field(self):
+        response = {'choices': [{'finish_reason': 'tool_calls', 'message': {
+            'reasoning_content': 'provider history', 'content': '',
+            'tool_calls': [{'id': 'a', 'function': {'name': 'inspect', 'arguments': '{}'}}]}}]}
+        text, calls, history, stop = bridge.extract_tool_response(response)
+        self.assertEqual((text, stop), ('', 'tool_use'))
+        blocks = history + [{'type': 'tool_use', **calls[0]}]
+        message, = bridge.anthropic_to_openai_messages([{'role': 'assistant', 'content': blocks}])
+        self.assertEqual(message['reasoning_content'], 'provider history')
+        self.assertEqual(message['content'], '')
 
     def test_installed_tool_bridge_uses_fake_client_and_existing_usage_tracker(self):
         captured, tracked = [], []

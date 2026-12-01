@@ -44,7 +44,10 @@ export async function validateModel(values, config) {
     return { mode: 'local', localModelId: selected.id, baseUrl: selected.baseUrl, model: selected.model, key: key || '' };
   }
   if (values.mode !== 'remote') throw new HttpError(400, 'Choose remote or local model mode.');
-  return { mode: 'remote', localModelId: null, baseUrl: await validateEndpoint(values.baseUrl, config), model: text(values.model, 'Model', 256), key: text(values.apiKey, 'API key', 4096) };
+  const rawKey = values.apiKey;
+  if (typeof rawKey !== 'string' || !rawKey.length || rawKey.length > 4096) throw new HttpError(400, 'API key is missing or invalid.');
+  if (!/^ *[\x21-\x7e]+ *$/.test(rawKey)) throw new HttpError(400, 'Paste only the API key from your provider. It must be a single ASCII token without spaces.');
+  return { mode: 'remote', localModelId: null, baseUrl: await validateEndpoint(values.baseUrl, config), model: text(values.model, 'Model', 256), key: rawKey.trim() };
 }
 
 export function validatePdf(bytes, name, maxBytes) {

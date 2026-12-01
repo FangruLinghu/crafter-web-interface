@@ -6,7 +6,7 @@ import { homedir } from 'node:os';
 export const PROJECT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const defaults = {
   host: '127.0.0.1', port: 3000, dataDir: 'var',
-  maxUploadBytes: 75_000_000, taskTimeoutMs: 3_600_000,
+  maxUploadBytes: 75_000_000, taskTimeoutMs: 10_800_000,
   terminationGraceMs: 5_000, monitorIntervalMs: 1_000, pollIntervalMs: 2_000,
   logMaxBytes: 2_000_000, maxTaskBytes: 2_000_000_000,
   maxTotalBytes: 10_000_000_000, minFreeBytes: 1_000_000_000,
@@ -27,14 +27,23 @@ export function normalizeConfig(values = {}) {
     if (!/^[A-Za-z0-9_.-]+$/.test(condaEnv)) throw new Error('Invalid Crafter conda environment name.');
     const parser = profile.parser === undefined ? 'mineru' : profile.parser;
     if (parser !== 'mineru') throw new Error('MinerU is the only supported paper preprocessing parser.');
+    const mineruDevice = profile.mineruDevice === undefined ? 'auto' : profile.mineruDevice;
+    if (!['auto', 'cpu'].includes(mineruDevice)) throw new Error('Set ptc.mineruDevice to auto or cpu.');
+    const preprocessArgs = ['preprocess', '--repo', repo, '--parser', parser];
+    if (mineruDevice === 'cpu') preprocessArgs.push('--mineru-backend', 'pipeline', '--mineru-device', 'cpu');
+    if (profile.mineruModelDir !== undefined) {
+      const directory = profile.mineruModelDir;
+      if (mineruDevice !== 'cpu' || typeof directory !== 'string' || !directory.trim()) throw new Error('Set ptc.mineruModelDir to a MinerU model directory for CPU mode.');
+      preprocessArgs.push('--mineru-model-dir', directory.startsWith('~/') ? resolve(homedir(), directory.slice(2)) : resolve(PROJECT_ROOT, directory));
+    }
     const command = profile.condaExecutable || 'conda';
     const adapter = resolve(PROJECT_ROOT, 'adapters/ptc_adapter.py');
-    const prefix = ['run', '--no-capture-output', '-n', condaEnv, 'python', '-B', adapter];
-    config.ptc = { ...profile, repo, condaEnv, parser, condaExecutable: command };
+    const prefix = ['run', '--no-capture-output', '-n', condaEnv, 'python', '-B', '-u', adapter];
+    config.ptc = { ...profile, repo, condaEnv, parser, mineruDevice, condaExecutable: command };
     config.integrationCheck = { command, args: [...prefix, 'check', '--repo', repo], cwd: PROJECT_ROOT };
-    config.preprocess = { command, args: [...prefix, 'preprocess', '--repo', repo, '--parser', parser], cwd: '{work}' };
-    config.crafter = { command, args: [...prefix, 'run', '--repo', repo, ...(profile.skipDebug ? ['--skip-debug'] : [])], cwd: '{work}' };
-    config.expectedOutputs = ['crafter-manifest.json', 'codebase/requirements.txt'];
+    config.preprocess = { command, args: [...prefix, ...preprocessArgs], cwd: '{work}', adapter: 'ptc' };
+    config.crafter = { command, args: [...prefix, 'run', '--repo', repo, ...(profile.skipDebug ? ['--skip-debug'] : [])], cwd: '{work}', adapter: 'ptc' };
+    config.expectedOutputs = ['crafter-manifest.json', 'codebase/requirements.txt', 'codebase/reproduce.sh'];
     config.demo = false;
   }
   if (!['127.0.0.1', 'localhost', '::1'].includes(config.host)) {
@@ -90,14 +99,24 @@ export async function loadConfig(overrides = {}) {
   return normalizeConfig({ ...values, ...overrides });
 }
 
+const miniMaxModels = ['MiniMax-M3.1-Flash', 'MiniMax-M3'];
+const remotePresets = [
+  { label: 'MiniMax (International)', baseUrl: 'https://api.minimax.io/v1', models: miniMaxModels },
+  { label: 'MiniMax (China)', baseUrl: 'https://api.minimax.cn/v1', models: miniMaxModels },
+  { label: 'DeepSeek', baseUrl: 'https://api.deepseek.com', models: ['deepseek-flash', 'deepseek-v4-pro'] },
+  { label: 'OpenAI', baseUrl: 'https://api.openai.com/v1', models: ['gpt-4.1-mini', 'gpt-4.1'] },
+];
+
 export function publicConfig(config) {
   const ready = Boolean(config.preprocess && config.crafter) && (!config.ptc || config.integrationStatus?.ready === true);
   const message = config.ptc
     ? config.integrationStatus?.ready
-      ? 'Crafter repository is connected and real MinerU preprocessing is configured. Parser model files and an actual parser run have not yet been verified. Independent figure analysis is disabled in this single-model profile.'
+      ? 'Crafter repository is connected and real MinerU preprocessing is configured. Startup checks Python imports. Each task validates its parsed paper before generation. Independent figure analysis is disabled in this single-model profile.'
       : config.integrationStatus?.message || 'Checking the Crafter repository and Python environment.'
     : config.demo ? 'Demo mode: test scripts run the workflow without calling a model or the real Crafter engine, so no paper is implemented.' : ready ? 'Crafter commands are configured. Live model and generation acceptance still need to be verified.' : 'Configure paper preprocessing and the real Crafter command in the server settings before submitting.';
   return {
+    remotePresets: remotePresets.filter(({ baseUrl }) =>
+      !config.remoteAllowedHosts.length || config.remoteAllowedHosts.includes(new URL(baseUrl).hostname)),
     localModels: config.localModels.map(({ id, label, model }) => ({ id, label: label || model, model })),
     limits: Object.fromEntries(['maxUploadBytes', 'taskTimeoutMs', 'maxTaskBytes', 'maxTotalBytes', 'minFreeBytes', 'logMaxBytes', 'pollIntervalMs'].map(key => [key, config[key]])),
     integration: { ready, demo: Boolean(config.demo), message, ...(config.ptc ? { adapter: 'ptc', parser: config.ptc.parser } : {}) },

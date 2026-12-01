@@ -5,7 +5,7 @@
 | 方法 | 路径 | 行为 |
 | --- | --- | --- |
 | GET | `/api/health` | 服务可达性与集成就绪信息 |
-| GET | `/api/config` | 可见模型列表、容量设置、演示/接入说明；不返回服务凭据 |
+| GET | `/api/config` | `remotePresets` 提供允许的远程服务候选项（`label`、`baseUrl`、`models`），`localModels` 提供本地模型列表，另含容量设置和接入说明 |
 | GET | `/api/tasks` | `{tasks:[...]}` 共享历史，最近提交优先 |
 | POST | `/api/tasks` | multipart 上传，成功 201 `{task:...}` |
 | GET | `/api/tasks/:id` | `{task:...}` |

@@ -32,19 +32,26 @@ Tests use actual HTTP, SQLite, filesystem operations, and controlled subprocesse
 
 Adapter regression tests cover configuration, working-directory expansion, MinerU-only selection and controlled parser-output checks, planned files and success markers, unsafe paths and links, child credential removal, awaited background writes, safe file snapshots, provider tool-message conversion, token parameters, and thinking-text handling. Controlled or substituted parser results do not demonstrate real MinerU execution.
 
-A fresh Node.js 22.23.4 environment passed all 37 web-application tests. The revised MinerU-only Python suite passed 14 controlled tests with no skipped tests. Parser subprocesses use controlled native-v2 fixtures in these tests; actual MinerU assets and model execution remain unverified. A previous small MiniMax connectivity request succeeded without paper or project files, but it was not a generation run.
+## Acceptance record, 2026-11-29
 
-Browser checks covered the English interface, empty history, summaries, task dialog, and model-mode switching. Full browser attachment submission was not completed; upload/rerun/deletion API paths are covered by HTTP tests.
+The checks below use the functional requirements and user workflows in the [submitted proposal](https://docs.google.com/document/d/1HD3rFYqdlhxlTbIChZddIGCJdffjETH6/edit) and the open milestones in the [Group 8 midterm report](https://docs.google.com/document/d/1hMV8uNEmPcbuQbeXJp62ltjxjbmBeJkI/edit).
 
-## Deployment acceptance still required
+| Check | Observation |
+| --- | --- |
+| Regression | 42 web tests passed on macOS with Node 22.17.0 and again in a Linux Node 22 Alpine container with loopback HTTP enabled. All 18 Python adapter tests passed in the engine environment. The tests include schema migration, failure-stage recording, provider error reporting, missing image references, credential redaction, publication of generated modules and bounded large-file previews. |
+| Linux restart | In a network-isolated container the Node server was killed while its task had a live descendant ignoring SIGTERM. On restart the scheduler terminated the descendant, recorded the failure stage, marked the interrupted queued task failed, and completed a fresh submission. |
+| Real parser | The 378,763-byte research PDF [A Fast, Minimal Memory, Consistent Hash Algorithm](https://arxiv.org/abs/1406.2294) was submitted as multipart data. MinerU returned 12 pages of normalized content. The original PTC partitioner recorded 14 sections and three figures, all with local image files. |
+| Cold remote generation | A fresh upload (task `ceac40ee-4242-407f-b788-53f046b9b908`) ran via `https://api.deepseek.com`, model `deepseek-flash`. Observed Queued, Parsing, Running Crafter, then Failed with reason `timeout` at the configured 60 minutes (19:11:36–20:11:37 UTC). Crafter planned 46 files and retained 18 partial files. The ledger recorded 83 responses, 3,475,388 input tokens and 915,010 output tokens. A cold successful generation was not demonstrated by this run. |
+| Retained remote result | After restart all 18 individual HTTP downloads matched their ZIP entries byte-for-byte, the original PDF matched the upload, and the text preview was available. Chrome reopened the history entry, showed the timeout and partial-results label, previewed real output, downloaded both the ZIP and original PDF, and displayed an empty key field in the rerun form. The ZIP passed `unzip -t`. A scan of 136 retained files found zero occurrences of the task key. |
+| Remote failure | MiniMax returned HTTP 402 for an account with insufficient balance. A separate request using a deliberately invalid key returned HTTP 401. After the fixes the HTTP task detail contained the authentication explanation, the failed stage was `Running Crafter`, the log remained readable. A byte scan of all 55 retained files for the 402 run and all 34 for the 401 run found zero occurrences of the respective submitted credential. |
+| Publication of previously generated code | Independently replayed publication on the external engine’s existing FTRL output. All 76 planned files were available; the 93 published files matched the manifest and ZIP entry-by-entry and byte-for-byte. A different archived run missing its dependency file was correctly rejected. This check used existing output and made no model calls. |
+| Browser | Headless Chrome exercised empty submission followed by drag-and-drop, task completion, text preview, ZIP and original-PDF download, rerun, and confirmed deletion. The independent demo rerun survived deleting the source task. Completion and the final log appeared within 1.85 s of the stored finish time. |
+| Real-task browser latency | During a live remote generation, a separate browser observed three new log entries 0.62, 1.72 and 0.74 s after the HTTP logs endpoint first exposed them (120 ms sampling). These measurements cover one local browser. |
 
-- Complete a real paper-to-code run and verify the result manifest and reproduction artifacts.
-- Exercise one real remote provider with valid and invalid credentials, unavailable services, and rate limiting.
-- Complete the upload-to-download flow with an actual administrator-configured vLLM service.
-- Run required MinerU preprocessing with actual assets and supported hardware/services; verify real-paper v2 output, page content, and referenced images with the engine.
-- Verify forced interruption, surviving-descendant recognition, termination, and recovery on the target Linux server.
-- Measure status/log latency under representative load against the five-second target.
-- Check the external engine's credential handling and runtime writes for the deployment configuration.
-- Resolve or document output-filter false positives: legitimate generated files such as `runtime.py` or paths under `internal/` can be omitted from downloads and archives.
+Environment for real preprocessing and generation: macOS 14.6 arm64, Python 3.10.20, MinerU 2.7.6, PyTorch 2.10.0, OpenAI SDK 2.29.0, external PTC revision `01f3a06`. Shared local `opendatalab/PDF-Extract-Kit-1.0` Pipeline weights used revision `ad64d73c843a04dc6dbfcbca9ba878b4fae795ee`. The PDF SHA-256 was `a584c60d2b07943b3228bda99457fa95178317b631b2f9cce8463340bcdbef16`. The CPU option was enabled, figure analysis was off, and debugging was enabled.
 
-MinerU is required with no alternate parser fallback. Actual parser/model execution remains unvalidated until its assets, hardware/services, and real-paper results pass acceptance checks. Optional figure analysis is disabled in the current single-model profile. Scientific correctness requires separate evaluation. The [README TODO list](../README.md#todo--deployment-acceptance) supplies priorities and completion criteria.
+## Deployment acceptance
+
+In a targeted AlexNet check, the original MiniMax gap-analysis prompt reached the 16,384-token output limit on all 11 responses. Replaying the same parsed input and prompt with `MiniMax-M3.1-Flash` and `reasoning_effort="low"` produced valid JSON in one request (62.5 s, 5,378 output tokens including 868 reasoning tokens). The response contained 26 references and 12 gaps. This check covered the initial gap-identification call. The restarted web server reported a three-hour task limit.
+
+The team-managed vLLM run is deferred until an endpoint is available. Clean provisioning on the target Linux host, multi-visitor latency, actual provider rate-limiting behavior, and scientific accuracy require separate measurements. The token ledger records usage; monetary totals depend on provider billing. See [deployment acceptance](../README.md#todo--deployment-acceptance).
