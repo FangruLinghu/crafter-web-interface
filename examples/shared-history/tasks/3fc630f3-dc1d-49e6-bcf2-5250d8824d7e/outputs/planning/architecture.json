@@ -1,0 +1,779 @@
+{
+  "files": [
+    {
+      "path": "main.py",
+      "purpose": "Command-line entry point that loads YAML configuration, prepares datasets and models, and runs selected training, evaluation, ablation, figure, and table stages.",
+      "dependencies": [
+        "utils/config.py",
+        "utils/seed.py",
+        "utils/logging.py",
+        "data/factory.py",
+        "model/factory.py",
+        "training/trainer.py",
+        "evaluation/evaluator.py",
+        "evaluation/ensembles.py",
+        "figures/figure1.py",
+        "figures/figure2.py",
+        "figures/figure3.py",
+        "figures/figure4.py",
+        "tables/table1.py",
+        "tables/table2.py",
+        "tables/fall2009_table.py"
+      ],
+      "implements": [],
+      "orchestrator": true
+    },
+    {
+      "path": "reproduce.sh",
+      "purpose": "Runs the complete configurable reproduction pipeline, including dataset preparation, training, evaluation, all ablations, figures, and tables, while writing all stdout and stderr to reproduce.log.",
+      "dependencies": [
+        "main.py",
+        "configs/paper.yaml",
+        "configs/reproduce.yaml"
+      ],
+      "implements": [],
+      "orchestrator": true
+    },
+    {
+      "path": "configs/paper.yaml",
+      "purpose": "Canonical paper configuration containing the AlexNet architecture, optimizer, augmentation, preprocessing, dataset, and training defaults.",
+      "dependencies": [
+        "utils/config.py"
+      ],
+      "implements": [],
+      "orchestrator": false
+    },
+    {
+      "path": "configs/reproduce.yaml",
+      "purpose": "End-to-end reproduction manifest listing all datasets, standard experiments, ensembles, pretraining/fine-tuning experiments, ablations, evaluation runs, figures, and tables.",
+      "dependencies": [
+        "utils/config.py"
+      ],
+      "implements": [],
+      "orchestrator": false
+    },
+    {
+      "path": "configs/ablation.yaml",
+      "purpose": "Configuration matrix for every architecture, augmentation, normalization, pooling, dropout, depth, activation, GPU-placement, and ensemble ablation.",
+      "dependencies": [
+        "utils/config.py"
+      ],
+      "implements": [],
+      "orchestrator": false
+    },
+    {
+      "path": "configs/cifar10.yaml",
+      "purpose": "Configuration for Figure 1 and the local-response-normalization CIFAR-10 experiment.",
+      "dependencies": [
+        "utils/config.py"
+      ],
+      "implements": [],
+      "orchestrator": false
+    },
+    {
+      "path": "utils/config.py",
+      "purpose": "Loads YAML and command-line configuration, validates model and experiment options, supports inheritance, and materializes ablation overrides.",
+      "dependencies": [
+        "utils/paths.py"
+      ],
+      "implements": [],
+      "orchestrator": false
+    },
+    {
+      "path": "utils/seed.py",
+      "purpose": "Seeds Python, NumPy, and PyTorch workers and controls deterministic behavior where supported.",
+      "dependencies": [],
+      "implements": [],
+      "orchestrator": false
+    },
+    {
+      "path": "utils/logging.py",
+      "purpose": "Provides console and file logging, metric CSV/JSON emission, run metadata capture, and reproducible log formatting.",
+      "dependencies": [
+        "utils/config.py"
+      ],
+      "implements": [],
+      "orchestrator": false
+    },
+    {
+      "path": "utils/paths.py",
+      "purpose": "Defines canonical locations for raw data, processed data, checkpoints, metrics, predictions, features, figures, and tables.",
+      "dependencies": [],
+      "implements": [],
+      "orchestrator": false
+    },
+    {
+      "path": "utils/checkpoint.py",
+      "purpose": "Saves and restores model weights, optimizer momentum state, learning-rate state, epoch state, and best validation checkpoints.",
+      "dependencies": [
+        "utils/config.py"
+      ],
+      "implements": [],
+      "orchestrator": false
+    },
+    {
+      "path": "utils/distributed.py",
+      "purpose": "Initializes the two-process distributed environment and exposes rank, local device, and synchronization helpers.",
+      "dependencies": [],
+      "implements": [],
+      "orchestrator": false
+    },
+    {
+      "path": "data/base.py",
+      "purpose": "Defines common dataset interfaces, sample structures, deterministic split handling, and train/validation/test behavior.",
+      "dependencies": [],
+      "implements": [],
+      "orchestrator": false
+    },
+    {
+      "path": "data/download.py",
+      "purpose": "Provides explicit download and extraction support for CIFAR-10 and the documented ImageNet/ILSVRC release artifacts without silently inventing unavailable credentials or URLs.",
+      "dependencies": [
+        "utils/paths.py"
+      ],
+      "implements": [],
+      "orchestrator": false
+    },
+    {
+      "path": "data/imagenet.py",
+      "purpose": "Loads ILSVRC-2010, ILSVRC-2012, ImageNet Fall 2011, and ImageNet Fall 2009 directory-structured datasets with class-index mappings and 50/50 split support.",
+      "dependencies": [
+        "data/base.py",
+        "data/preprocess.py",
+        "data/augmentation.py",
+        "data/pca.py"
+      ],
+      "implements": [
+        "Algorithm A: image preprocessing and center cropping",
+        "Algorithm D: random-crop and reflection augmentation",
+        "Algorithm E: PCA color/intensity augmentation"
+      ],
+      "orchestrator": false
+    },
+    {
+      "path": "data/ilsvrc.py",
+      "purpose": "Provides ILSVRC-2010 and ILSVRC-2012 split-specific loaders, label handling, and optional competition prediction-file generation.",
+      "dependencies": [
+        "data/imagenet.py"
+      ],
+      "implements": [],
+      "orchestrator": false
+    },
+    {
+      "path": "data/fall2009.py",
+      "purpose": "Implements deterministic half-training/half-testing splits for the 10,184-class ImageNet Fall 2009 dataset.",
+      "dependencies": [
+        "data/imagenet.py"
+      ],
+      "implements": [],
+      "orchestrator": false
+    },
+    {
+      "path": "data/fall2011.py",
+      "purpose": "Provides the full 22,000-class ImageNet Fall 2011 pretraining loader and checkpoint-compatible fine-tuning dataset views.",
+      "dependencies": [
+        "data/imagenet.py"
+      ],
+      "implements": [],
+      "orchestrator": false
+    },
+    {
+      "path": "data/cifar10.py",
+      "purpose": "Downloads and loads CIFAR-10 using the standard 50,000/10,000 split for the ReLU-versus-tanh and response-normalization experiments.",
+      "dependencies": [
+        "data/base.py",
+        "data/download.py",
+        "data/augmentation.py"
+      ],
+      "implements": [],
+      "orchestrator": false
+    },
+    {
+      "path": "data/preprocess.py",
+      "purpose": "Implements shorter-side-256 resizing, central 256-by-256 cropping, RGB mean subtraction, and deterministic five-patch test extraction.",
+      "dependencies": [
+        "numpy",
+        "Pillow"
+      ],
+      "implements": [
+        "Algorithm A: image preprocessing and center cropping",
+        "Algorithm G step 1: five-patch test extraction",
+        "RGB pixel-vector definition"
+      ],
+      "orchestrator": false
+    },
+    {
+      "path": "data/augmentation.py",
+      "purpose": "Implements online random crop, optional horizontal reflection, and per-image PCA RGB perturbation with worker-level randomness.",
+      "dependencies": [
+        "numpy",
+        "Pillow",
+        "torch"
+      ],
+      "implements": [
+        "Algorithm D: random-crop and reflection augmentation",
+        "Algorithm E: PCA color/intensity augmentation",
+        "PCA-based color/intensity augmentation equation"
+      ],
+      "orchestrator": false
+    },
+    {
+      "path": "data/pca.py",
+      "purpose": "Computes and caches the training-set RGB covariance matrix, eigenvectors, eigenvalues, and per-channel means.",
+      "dependencies": [
+        "numpy"
+      ],
+      "implements": [
+        "PCA-based color/intensity augmentation equation"
+      ],
+      "orchestrator": false
+    },
+    {
+      "path": "data/mean.py",
+      "purpose": "Computes and caches per-channel training-set pixel means from the configured training split.",
+      "dependencies": [
+        "numpy",
+        "Pillow"
+      ],
+      "implements": [],
+      "orchestrator": false
+    },
+    {
+      "path": "data/factory.py",
+      "purpose": "Maps dataset, split, augmentation, class-count, and pretraining configurations to concrete dataset and dataloader instances.",
+      "dependencies": [
+        "data/ilsvrc.py",
+        "data/fall2009.py",
+        "data/fall2011.py",
+        "data/cifar10.py",
+        "utils/config.py"
+      ],
+      "implements": [],
+      "orchestrator": false
+    },
+    {
+      "path": "model/activations.py",
+      "purpose": "Defines ReLU, tanh, and logistic-sigmoid neuron nonlinearities as selectable model options.",
+      "dependencies": [
+        "torch"
+      ],
+      "implements": [
+        "ReLU equation f(x)=max(0,x)",
+        "tanh equation f(x)=tanh(x)",
+        "logistic-sigmoid equation f(x)=1/(1+e^-x)"
+      ],
+      "orchestrator": false
+    },
+    {
+      "path": "model/lrn.py",
+      "purpose": "Implements fixed-channel-order local response normalization after Conv1 and Conv2 ReLUs.",
+      "dependencies": [
+        "torch"
+      ],
+      "implements": [
+        "Local response normalization equation",
+        "Algorithm B step 2: response-normalization placement"
+      ],
+      "orchestrator": false
+    },
+    {
+      "path": "model/pooling.py",
+      "purpose": "Implements configurable overlapping and non-overlapping square max pooling with independent window size and stride.",
+      "dependencies": [
+        "torch"
+      ],
+      "implements": [
+        "Overlapping-pooling geometry equations",
+        "Pooling ablation"
+      ],
+      "orchestrator": false
+    },
+    {
+      "path": "model/dropout.py",
+      "purpose": "Implements Bernoulli dropout masks during training and deterministic 0.5 scaling during inference.",
+      "dependencies": [
+        "torch"
+      ],
+      "implements": [
+        "Dropout training and inference equations",
+        "Algorithm F: dropout procedure"
+      ],
+      "orchestrator": false
+    },
+    {
+      "path": "model/cnn.py",
+      "purpose": "Implements the five-convolution, three-fully-connected AlexNet-style network, optional sixth convolution, configurable padding/stride compatibility, and exposed last-hidden 4096-dimensional features.",
+      "dependencies": [
+        "model/activations.py",
+        "model/lrn.py",
+        "model/pooling.py",
+        "model/dropout.py",
+        "utils/config.py"
+      ],
+      "implements": [
+        "Algorithm B: CNN training procedure, model construction",
+        "Algorithm C: ReLU initialization procedure",
+        "Eight-layer architecture",
+        "Dropout placement",
+        "Convolution-depth ablation"
+      ],
+      "orchestrator": false
+    },
+    {
+      "path": "model/two_gpu.py",
+      "purpose": "Implements the restricted two-GPU partition: Conv1 halves, same-GPU Conv2, cross-GPU Conv3, same-GPU Conv4 and Conv5, and globally connected fully connected layers.",
+      "dependencies": [
+        "model/cnn.py",
+        "utils/distributed.py"
+      ],
+      "implements": [
+        "Two-GPU split with restricted cross-GPU connectivity",
+        "Algorithm B step 2: model partitioning"
+      ],
+      "orchestrator": false
+    },
+    {
+      "path": "model/single_gpu.py",
+      "purpose": "Implements the comparison CNN with approximately half the convolutional kernels and no two-GPU cross-device partition.",
+      "dependencies": [
+        "model/cnn.py"
+      ],
+      "implements": [
+        "Single-GPU CNN ablation"
+      ],
+      "orchestrator": false
+    },
+    {
+      "path": "model/factory.py",
+      "purpose": "Builds standard, single-GPU, two-GPU, depth-ablated, activation-ablated, and sixth-convolution models from configuration.",
+      "dependencies": [
+        "model/cnn.py",
+        "model/two_gpu.py",
+        "model/single_gpu.py",
+        "utils/config.py"
+      ],
+      "implements": [],
+      "orchestrator": false
+    },
+    {
+      "path": "training/objective.py",
+      "purpose": "Computes the mean multinomial logistic-regression negative log-likelihood objective and reports mean classification loss.",
+      "dependencies": [
+        "torch"
+      ],
+      "implements": [
+        "Multinomial logistic-regression objective equation",
+        "Algorithm B step 7: average-gradient loss"
+      ],
+      "orchestrator": false
+    },
+    {
+      "path": "training/optimizer.py",
+      "purpose": "Implements SGD with momentum and explicit L2 weight decay in the paper's update convention and optionally maintains per-parameter velocity buffers.",
+      "dependencies": [
+        "torch"
+      ],
+      "implements": [
+        "Momentum SGD with weight decay equations"
+      ],
+      "orchestrator": false
+    },
+    {
+      "path": "training/scheduler.py",
+      "purpose": "Tracks validation error and divides the common learning rate by ten when improvement stops, with patience and epoch-based control.",
+      "dependencies": [
+        "utils/config.py"
+      ],
+      "implements": [
+        "Algorithm B step 10: divide learning rate by ten",
+        "Learning-rate schedule"
+      ],
+      "orchestrator": false
+    },
+    {
+      "path": "training/trainer.py",
+      "purpose": "Implements training and validation loops, batch-128 SGD updates, distributed synchronization, checkpointing, metric logging, and learning-rate adjustments.",
+      "dependencies": [
+        "model/factory.py",
+        "training/objective.py",
+        "training/optimizer.py",
+        "training/scheduler.py",
+        "utils/checkpoint.py",
+        "utils/logging.py"
+      ],
+      "implements": [
+        "Algorithm B: CNN training procedure",
+        "Algorithm D: random-crop and reflection augmentation",
+        "Algorithm E: PCA color/intensity augmentation",
+        "Algorithm F: dropout procedure"
+      ],
+      "orchestrator": false
+    },
+    {
+      "path": "training/pretrain_finetune.py",
+      "purpose": "Runs 22,000-class ImageNet Fall 2011 pretraining with a sixth convolution and then fine-tunes a compatible model on ILSVRC-2012.",
+      "dependencies": [
+        "training/trainer.py",
+        "model/factory.py",
+        "data/factory.py",
+        "utils/checkpoint.py"
+      ],
+      "implements": [
+        "Algorithm H: ImageNet pretraining and fine-tuning"
+      ],
+      "orchestrator": false
+    },
+    {
+      "path": "training/run_experiments.py",
+      "purpose": "Experiment runner that materializes and executes all standard-model, ensemble, pretraining, fine-tuning, and ablation jobs described by the reproduction manifest.",
+      "dependencies": [
+        "main.py",
+        "configs/reproduce.yaml",
+        "configs/ablation.yaml"
+      ],
+      "implements": [],
+      "orchestrator": true
+    },
+    {
+      "path": "evaluation/metrics.py",
+      "purpose": "Computes top-1 and top-5 correctness/error, softmax predictions, and per-class diagnostics.",
+      "dependencies": [
+        "numpy",
+        "torch"
+      ],
+      "implements": [
+        "Classification and error definitions",
+        "Top-1 and top-5 error equations"
+      ],
+      "orchestrator": false
+    },
+    {
+      "path": "evaluation/evaluator.py",
+      "purpose": "Runs deterministic validation/test evaluation, caches softmax predictions, and reports top-1/top-5 metrics.",
+      "dependencies": [
+        "data/factory.py",
+        "model/factory.py",
+        "evaluation/metrics.py",
+        "evaluation/prediction.py"
+      ],
+      "implements": [],
+      "orchestrator": false
+    },
+    {
+      "path": "evaluation/prediction.py",
+      "purpose": "Implements ten-patch spatial/reflection inference and averages the ten softmax vectors.",
+      "dependencies": [
+        "torch",
+        "data/preprocess.py"
+      ],
+      "implements": [
+        "Algorithm G: single-network test-time patch prediction"
+      ],
+      "orchestrator": false
+    },
+    {
+      "path": "evaluation/ensembles.py",
+      "purpose": "Runs independently trained CNNs, averages their per-image softmax vectors, and evaluates one-, five-, pretrained-one-, and seven-model ensembles.",
+      "dependencies": [
+        "evaluation/prediction.py",
+        "evaluation/metrics.py"
+      ],
+      "implements": [
+        "Algorithm G: prediction averaging across models",
+        "CNN ensemble ablation"
+      ],
+      "orchestrator": false
+    },
+    {
+      "path": "evaluation/features.py",
+      "purpose": "Extracts final 4096-dimensional hidden-layer activations and searches Euclidean nearest neighbors.",
+      "dependencies": [
+        "torch",
+        "numpy",
+        "faiss-cpu"
+      ],
+      "implements": [
+        "Algorithm I: nearest-neighbor feature retrieval",
+        "Euclidean nearest-neighbor distance"
+      ],
+      "orchestrator": false
+    },
+    {
+      "path": "evaluation/competition_submission.py",
+      "purpose": "Formats ILSVRC prediction files for the 1,000-class competition evaluation protocol.",
+      "dependencies": [
+        "evaluation/metrics.py"
+      ],
+      "implements": [],
+      "orchestrator": false
+    },
+    {
+      "path": "figures/figure1.py",
+      "purpose": "Runs independently tuned ReLU and tanh CIFAR-10 training curves and renders training error versus iterations with the 25-percent reference line.",
+      "dependencies": [
+        "data/cifar10.py",
+        "model/factory.py",
+        "training/trainer.py",
+        "utils/logging.py"
+      ],
+      "implements": [],
+      "orchestrator": true
+    },
+    {
+      "path": "figures/figure2.py",
+      "purpose": "Generates the eight-layer CNN schematic with two-GPU assignments, cross-GPU boundaries, normalization, pooling, and neuron counts.",
+      "dependencies": [
+        "model/cnn.py",
+        "model/two_gpu.py"
+      ],
+      "implements": [],
+      "orchestrator": true
+    },
+    {
+      "path": "figures/figure3.py",
+      "purpose": "Renders the 96 learned Conv1 kernels in their fixed GPU order as 11-by-11 RGB images.",
+      "dependencies": [
+        "utils/checkpoint.py",
+        "model/factory.py"
+      ],
+      "implements": [],
+      "orchestrator": true
+    },
+    {
+      "path": "figures/figure4.py",
+      "purpose": "Generates qualitative top-5 classification panels and a five-query by six-nearest-neighbor retrieval panel.",
+      "dependencies": [
+        "evaluation/prediction.py",
+        "evaluation/features.py",
+        "data/imagenet.py"
+      ],
+      "implements": [],
+      "orchestrator": true
+    },
+    {
+      "path": "tables/table1.py",
+      "purpose": "Evaluates the CNN, sparse-coding baseline, and two-feature SIFT/Fisher-Vector baseline on ILSVRC-2010 and renders the comparison table.",
+      "dependencies": [
+        "evaluation/evaluator.py",
+        "baselines/sparse_coding.py",
+        "baselines/sift_fisher_vectors.py"
+      ],
+      "implements": [],
+      "orchestrator": true
+    },
+    {
+      "path": "tables/table2.py",
+      "purpose": "Evaluates one-CNN, five-CNN, pretrained one-CNN, and seven-model ensembles on ILSVRC-2012 validation and labeled test data and renders the table.",
+      "dependencies": [
+        "evaluation/ensembles.py",
+        "baselines/sift_fisher_vectors_ilsvrc2012.py"
+      ],
+      "implements": [],
+      "orchestrator": true
+    },
+    {
+      "path": "tables/fall2009_table.py",
+      "purpose": "Evaluates the sixth-convolution CNN and prior large-vocabulary baseline on the deterministic Fall 2009 split and renders the table.",
+      "dependencies": [
+        "evaluation/evaluator.py",
+        "baselines/prior_fall2009.py"
+      ],
+      "implements": [],
+      "orchestrator": true
+    },
+    {
+      "path": "baselines/sparse_coding.py",
+      "purpose": "Implements a six-member sparse-coding ensemble with configurable feature backends, dictionary learning, sparse reconstruction, and averaged classifier scores.",
+      "dependencies": [
+        "numpy",
+        "scipy",
+        "scikit-learn"
+      ],
+      "implements": [
+        "Sparse-coding baseline",
+        "Six-model sparse-coding prediction averaging"
+      ],
+      "orchestrator": false
+    },
+    {
+      "path": "baselines/sift_fisher_vectors.py",
+      "purpose": "Implements the ILSVRC-2010 two-feature SIFT plus Fisher-Vector baseline and averaging of its two classifier probability scores.",
+      "dependencies": [
+        "numpy",
+        "scipy",
+        "scikit-learn",
+        "opencv-python"
+      ],
+      "implements": [
+        "SIFT plus Fisher Vectors two-feature baseline",
+        "Two-classifier prediction averaging"
+      ],
+      "orchestrator": false
+    },
+    {
+      "path": "baselines/sift_fisher_vectors_ilsvrc2012.py",
+      "purpose": "Implements the ILSVRC-2012 competition-style SIFT/Fisher-Vector baseline with several dense feature and classifier variants whose probabilities are averaged.",
+      "dependencies": [
+        "numpy",
+        "scipy",
+        "scikit-learn",
+        "opencv-python"
+      ],
+      "implements": [
+        "SIFT plus Fisher Vectors ILSVRC-2012 competition baseline",
+        "Several-classifier prediction averaging"
+      ],
+      "orchestrator": false
+    },
+    {
+      "path": "baselines/prior_fall2009.py",
+      "purpose": "Implements the cited prior Fall 2009 method as a scalable supervised metric-learning classifier with configuration-file support for external reference implementations and a deterministic feature fallback.",
+      "dependencies": [
+        "numpy",
+        "scikit-learn"
+      ],
+      "implements": [
+        "Prior ImageNet Fall 2009 method baseline"
+      ],
+      "orchestrator": false
+    },
+    {
+      "path": "baselines/standard_tanh.py",
+      "purpose": "Defines the four-layer CIFAR-10 CNN with tanh saturating activations and an independently configurable learning-rate search space.",
+      "dependencies": [
+        "model/activations.py"
+      ],
+      "implements": [
+        "Standard tanh neural-network baseline",
+        "Tanh activation equation"
+      ],
+      "orchestrator": false
+    },
+    {
+      "path": "baselines/logistic_sigmoid.py",
+      "purpose": "Defines the logistic-sigmoid activation variant of the four-layer CIFAR-10 CNN for the conceptual saturating-neuron comparison.",
+      "dependencies": [
+        "model/activations.py"
+      ],
+      "implements": [
+        "Logistic-sigmoid neural-network baseline",
+        "Logistic-sigmoid activation equation"
+      ],
+      "orchestrator": false
+    },
+    {
+      "path": "baselines/single_gpu_cnn.py",
+      "purpose": "Configuration wrapper for the half-width single-GPU CNN comparison used in the two-GPU connectivity ablation.",
+      "dependencies": [
+        "model/single_gpu.py"
+      ],
+      "implements": [
+        "Single-GPU CNN baseline"
+      ],
+      "orchestrator": false
+    },
+    {
+      "path": "baselines/no_response_normalization.py",
+      "purpose": "Configuration wrapper that disables local response normalization while preserving the corresponding CNN architecture.",
+      "dependencies": [
+        "model/cnn.py"
+      ],
+      "implements": [
+        "CNN without response normalization ablation"
+      ],
+      "orchestrator": false
+    },
+    {
+      "path": "baselines/no_overlapping_pooling.py",
+      "purpose": "Configuration wrapper that changes pooling from window 3/stride 2 to non-overlapping window 2/stride 2.",
+      "dependencies": [
+        "model/pooling.py"
+      ],
+      "implements": [
+        "CNN without overlapping pooling ablation"
+      ],
+      "orchestrator": false
+    },
+    {
+      "path": "baselines/no_crop_reflection.py",
+      "purpose": "Configuration wrapper that disables random crop and horizontal-reflection augmentation and uses a fixed 224-by-224 center crop.",
+      "dependencies": [
+        "data/augmentation.py"
+      ],
+      "implements": [
+        "Crop/reflection augmentation ablation"
+      ],
+      "orchestrator": false
+    },
+    {
+      "path": "baselines/no_pca_augmentation.py",
+      "purpose": "Configuration wrapper that disables PCA-based RGB intensity perturbation while retaining crop and reflection augmentation.",
+      "dependencies": [
+        "data/augmentation.py"
+      ],
+      "implements": [
+        "PCA intensity/color augmentation ablation"
+      ],
+      "orchestrator": false
+    },
+    {
+      "path": "baselines/no_dropout.py",
+      "purpose": "Configuration wrapper that removes dropout from the first two fully connected layers.",
+      "dependencies": [
+        "model/dropout.py"
+      ],
+      "implements": [
+        "Dropout ablation"
+      ],
+      "orchestrator": false
+    },
+    {
+      "path": "baselines/remove_conv_layer.py",
+      "purpose": "Configuration wrapper that removes any selected one of Conv1 through Conv5 and rebuilds the following layer dimensions consistently.",
+      "dependencies": [
+        "model/cnn.py"
+      ],
+      "implements": [
+        "CNN with one convolutional layer removed",
+        "Convolution-depth ablation"
+      ],
+      "orchestrator": false
+    },
+    {
+      "path": "baselines/cnn_ensemble.py",
+      "purpose": "Defines the checkpoint collection and averaging wrapper for five standard CNNs and seven CNNs including two pretrained models.",
+      "dependencies": [
+        "evaluation/ensembles.py"
+      ],
+      "implements": [
+        "Single CNN versus CNN-ensemble ablation",
+        "Algorithm G: prediction averaging across models"
+      ],
+      "orchestrator": false
+    },
+    {
+      "path": "baselines/sixth_convolution.py",
+      "purpose": "Defines the architecture variant adding a sixth convolution above the final pooling layer for Fall 2009 and Fall 2011 pretraining.",
+      "dependencies": [
+        "model/cnn.py"
+      ],
+      "implements": [
+        "Architecture scaling for large-vocabulary ImageNet",
+        "Algorithm H: sixth convolutional layer"
+      ],
+      "orchestrator": false
+    }
+  ],
+  "modules": [
+    "model",
+    "training",
+    "data",
+    "evaluation",
+    "figures",
+    "tables",
+    "baselines",
+    "utils",
+    "configs"
+  ],
+  "entry_point": "main.py"
+}

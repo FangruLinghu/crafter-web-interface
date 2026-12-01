@@ -1,0 +1,497 @@
+## configs/paper.yaml
+schema_version: 1
+
+paper:
+  title: "ImageNet Classification with Deep Convolutional Neural Networks"
+  architecture: "AlexNet"
+  canonical_experiment: "paper"
+  reported_network_parameters: 60000000
+  reported_network_neurons: 650000
+  reported_weight_bearing_layers: 8
+
+experiment:
+  name: "paper"
+  type: "train"
+  model_variant: "two_gpu"
+  dataset: "ilsvrc2010"
+  split: "train"
+  output_dir: "results/ilsvrc2010/main"
+  seed: null
+  dependencies: []
+
+paths:
+  results_root: "results"
+  checkpoints_root: "results/checkpoints"
+  metrics_root: "results/metrics"
+  predictions_root: "results/predictions"
+  features_root: "results/features"
+  figures_root: "results/figures"
+  tables_root: "results/tables"
+  data_root: "data"
+  processed_data_root: "data/processed"
+  mean_statistics: "data/imagenet_ilsvrc2010/meta/train_rgb_mean.npz"
+  pca_statistics: "data/imagenet_ilsvrc2010/meta/rgb_pca.npz"
+  best_checkpoint: "results/ilsvrc2010/main/checkpoints/checkpoint_best.pt"
+  latest_checkpoint: "results/ilsvrc2010/main/checkpoints/checkpoint_latest.pt"
+  final_checkpoint: "results/ilsvrc2010/main/checkpoints/checkpoint_final.pt"
+  metrics: "results/ilsvrc2010/main/metrics.json"
+  metrics_csv: "results/ilsvrc2010/main/metrics.csv"
+  predictions: "results/ilsvrc2010/main/predictions.npz"
+  resolved_config: "results/ilsvrc2010/main/config_resolved.yaml"
+  run_log: "results/ilsvrc2010/main/run.log"
+
+data:
+  name: "ilsvrc2010"
+  root: "data/imagenet_ilsvrc2010"
+  train_dir: "data/imagenet_ilsvrc2010/train"
+  validation_dir: "data/imagenet_ilsvrc2010/val"
+  test_dir: "data/imagenet_ilsvrc2010/test"
+  class_mapping_path: "data/imagenet_ilsvrc2010/meta/class_mapping.json"
+  num_classes: 1000
+  labels_available:
+    train: true
+    validation: true
+    test: true
+  splits:
+    train:
+      approximate_num_images: 1200000
+      labeled: true
+    validation:
+      approximate_num_images: 50000
+      labeled: true
+    test:
+      approximate_num_images: 150000
+      labeled: true
+
+data_loader:
+  batch_size: 128
+  evaluation_batch_size: 128
+  num_workers: 8
+  pin_memory: true
+  persistent_workers: true
+  prefetch_factor: 2
+  drop_last: true
+  shuffle_train: true
+
+datasets:
+  ilsvrc2010:
+    root: "data/imagenet_ilsvrc2010"
+    num_classes: 1000
+    train_split: "train"
+    validation_split: "validation"
+    test_split: "test"
+    mean_statistics: "data/imagenet_ilsvrc2010/meta/train_rgb_mean.npz"
+    pca_statistics: "data/imagenet_ilsvrc2010/meta/rgb_pca.npz"
+  ilsvrc2012:
+    root: "data/imagenet_ilsvrc2012"
+    num_classes: 1000
+    train_split: "train"
+    validation_split: "validation"
+    test_split: "test"
+    mean_statistics: "data/imagenet_ilsvrc2012/meta/train_rgb_mean.npz"
+    pca_statistics: "data/imagenet_ilsvrc2012/meta/rgb_pca.npz"
+  imagenet_fall2011:
+    root: "data/imagenet_fall2011"
+    num_classes: 22000
+    train_split: "train"
+    validation_split: null
+    test_split: null
+    mean_statistics: "data/imagenet_fall2011/meta/train_rgb_mean.npz"
+    pca_statistics: "data/imagenet_fall2011/meta/rgb_pca.npz"
+  imagenet_fall2009:
+    root: "data/imagenet_fall2009"
+    num_classes: 10184
+    train_split: "train"
+    validation_split: null
+    test_split: "test"
+    train_manifest: "data/imagenet_fall2009/meta/train_manifest.txt"
+    test_manifest: "data/imagenet_fall2009/meta/test_manifest.txt"
+    split_fraction: 0.5
+    mean_statistics: "data/imagenet_fall2009/meta/train_rgb_mean.npz"
+    pca_statistics: "data/imagenet_fall2009/meta/rgb_pca.npz"
+  cifar10:
+    root: "data/cifar10"
+    num_classes: 10
+    train_split: "train"
+    validation_split: null
+    test_split: "test"
+
+preprocessing:
+  color_space: "RGB"
+  resize:
+    shorter_side: 256
+    preserve_aspect_ratio: true
+    interpolation: "bilinear"
+  center_crop:
+    enabled: true
+    size: 256
+  mean_subtraction:
+    enabled: true
+    statistics_path: "data/imagenet_ilsvrc2010/meta/train_rgb_mean.npz"
+    channel_wise: true
+  evaluation_image_size: 256
+  training_image_size: 224
+
+augmentation:
+  train:
+    random_crop:
+      enabled: true
+      size: 224
+      source_size: 256
+      padding_mode: "reflection"
+    horizontal_reflection:
+      enabled: true
+      probability: 0.5
+    pca_color:
+      enabled: true
+      statistics_path: "data/imagenet_ilsvrc2010/meta/rgb_pca.npz"
+      alpha_mean: 0.0
+      alpha_standard_deviation: 0.1
+      coefficients_per_image: true
+      apply_to: "all_pixels"
+    effective_training_set_multiplier: 2048
+  validation:
+    random_crop:
+      enabled: false
+      size: 224
+      source_size: 256
+    horizontal_reflection:
+      enabled: false
+      probability: 0.0
+    pca_color:
+      enabled: false
+      statistics_path: "data/imagenet_ilsvrc2010/meta/rgb_pca.npz"
+      alpha_mean: 0.0
+      alpha_standard_deviation: 0.1
+      coefficients_per_image: true
+      apply_to: "all_pixels"
+  test:
+    random_crop:
+      enabled: false
+      size: 224
+      source_size: 256
+    horizontal_reflection:
+      enabled: false
+      probability: 0.0
+    pca_color:
+      enabled: false
+      statistics_path: "data/imagenet_ilsvrc2010/meta/rgb_pca.npz"
+      alpha_mean: 0.0
+      alpha_standard_deviation: 0.1
+      coefficients_per_image: true
+      apply_to: "all_pixels"
+
+model:
+  name: "alexnet"
+  model_variant: "two_gpu"
+  num_classes: 1000
+  weighted_layers: 8
+  num_convolution_layers: 5
+  num_fully_connected_layers: 3
+  input:
+    shape: [3, 224, 224]
+    dimensions: 150528
+  activation:
+    name: "relu"
+    equation: "max(0, x)"
+    apply_after_convolutions: true
+    apply_after_fully_connected_layers: true
+  convolution:
+    output_channels: 96
+    kernel_size: 11
+    input_channels: 3
+    stride: 4
+    padding: null
+  conv1:
+    output_channels: 96
+    kernel_size: 11
+    input_channels: 3
+    stride: 4
+    padding: null
+  conv2:
+    output_channels: 256
+    kernel_size: 5
+    input_channels_per_gpu: 48
+    stride: null
+    padding: null
+  conv3:
+    output_channels: 384
+    kernel_size: 3
+    input_channels: 256
+    stride: null
+    padding: null
+  conv4:
+    output_channels: 384
+    kernel_size: 3
+    input_channels_per_gpu: 192
+    stride: null
+    padding: null
+  conv5:
+    output_channels: 256
+    kernel_size: 3
+    input_channels_per_gpu: 192
+    stride: null
+    padding: null
+  local_response_normalization:
+    enabled: true
+    placement: ["after_conv1_relu", "after_conv2_relu"]
+    k: 2.0
+    n: 5
+    alpha: 0.0001
+    beta: 0.75
+  pooling:
+    type: "max"
+    window: 3
+    stride: 2
+    overlapping: true
+    placement: ["after_conv1_normalization", "after_conv2_normalization", "after_conv5"]
+  dropout:
+    enabled: true
+    probability: 0.5
+    placement: ["after_fc1_relu", "after_fc2_relu"]
+    inference_scale: 0.5
+  fully_connected:
+    hidden_units: [4096, 4096]
+    fc1:
+      input_size: 9216
+      output_size: 4096
+    fc2:
+      input_size: 4096
+      output_size: 4096
+    fc3:
+      input_size: 4096
+      output_size: 1000
+      role: "output_projection"
+    output_size: 1000
+    softmax_output: true
+  output:
+    size: 1000
+    type: "softmax"
+  reported_neuron_counts:
+    input: 150528
+    conv1: 253440
+    conv2: 186624
+    conv3: 64896
+    conv4: 64896
+    conv5: 43264
+    fc1: 4096
+    fc2: 4096
+    output: 1000
+  gpu_partition:
+    num_gpus: 2
+    conv1:
+      gpu1_kernels: 48
+      gpu2_kernels: 48
+    conv2:
+      connectivity: "same_gpu"
+    conv3:
+      connectivity: "cross_gpu"
+    conv4:
+      connectivity: "same_gpu"
+    conv5:
+      connectivity: "same_gpu"
+    fully_connected:
+      connectivity: "all_previous_neurons"
+  sixth_convolution:
+    enabled: false
+    output_channels: null
+    kernel_size: null
+    stride: null
+    padding: null
+
+optimizer:
+  name: "sgd_momentum"
+  batch_size: 128
+  learning_rate: 0.01
+  momentum: 0.9
+  weight_decay: 0.0005
+  nesterov: false
+  velocity_buffer: true
+  learning_rate_per_layer: false
+  update_rule:
+    velocity: "v_next = momentum * v - weight_decay * learning_rate * w - learning_rate * gradient"
+    weights: "w_next = w + v_next"
+    gradient_averaging: "batch"
+
+training:
+  epochs: 90
+  max_iterations: null
+  learning_rate_schedule:
+    name: "manual_divide_by_10"
+    factor: 0.1
+    monitor: "validation_error"
+    mode: "min"
+    patience: 1
+    max_reductions: 3
+    minimum_learning_rate: null
+  validation:
+    enabled: true
+    interval_epochs: 1
+    split: "validation"
+  checkpoint:
+    enabled: true
+    save_latest: true
+    save_best: true
+    save_final: true
+    best_metric: "validation_error"
+    best_metric_mode: "min"
+    explicit_best_path: "results/ilsvrc2010/main/checkpoints/checkpoint_best.pt"
+    explicit_latest_path: "results/ilsvrc2010/main/checkpoints/checkpoint_latest.pt"
+    explicit_final_path: "results/ilsvrc2010/main/checkpoints/checkpoint_final.pt"
+  logging:
+    enabled: true
+    metrics_interval_steps: 100
+    checkpoint_interval_epochs: 1
+  resume:
+    enabled: false
+    checkpoint_path: "results/ilsvrc2010/main/checkpoints/checkpoint_latest.pt"
+
+evaluation:
+  split: "test"
+  labeled: true
+  metrics:
+    - "top1_error"
+    - "top5_error"
+    - "top1_accuracy"
+    - "top5_accuracy"
+    - "mean_loss"
+  cache_predictions: true
+  predictions_path: "results/ilsvrc2010/main/predictions.npz"
+  metrics_path: "results/ilsvrc2010/main/metrics.json"
+  metrics_csv_path: "results/ilsvrc2010/main/metrics.csv"
+
+distributed:
+  enabled: true
+  backend: "nccl"
+  num_processes: 2
+  num_gpus: 2
+  gpu_devices: [0, 1]
+  master_port: 2950
+  synchronize_gradients: true
+  direct_device_communication: true
+
+inference:
+  prediction_protocol: "ten_patch_softmax_average"
+  num_patches: 10
+  patch_size: 224
+  source_size: 256
+  spatial_views:
+    - "top_left"
+    - "top_right"
+    - "bottom_left"
+    - "bottom_right"
+    - "center"
+  include_reflections: true
+  reflection_axis: "horizontal"
+  averaging: "softmax_probability_mean"
+
+initialization:
+  weights:
+    distribution: "normal"
+    mean: 0.0
+    standard_deviation: 0.01
+  biases:
+    conv1: 0.0
+    conv2: 1.0
+    conv3: 0.0
+    conv4: 1.0
+    conv5: 1.0
+    fc1: 1.0
+    fc2: 1.0
+    output_projection: 0.0
+
+objective:
+  name: "multinomial_logistic_regression"
+  reduction: "mean"
+  label_smoothing: 0.0
+  class_weights: null
+  auxiliary_losses: []
+
+reproducibility:
+  seed: null
+  deterministic_algorithms: false
+  cudnn_benchmark: false
+  cudnn_deterministic: false
+  worker_init_seed: true
+  save_rng_state: true
+  metadata:
+    capture_hardware: true
+    capture_software: true
+    exclude_environment_variables:
+      - "HF_TOKEN"
+
+provenance:
+  paper:
+    architecture: "paper"
+    optimizer: "paper"
+    augmentation: "paper"
+    preprocessing: "paper"
+    local_response_normalization: "paper"
+    overlapping_pooling: "paper"
+    dropout: "paper"
+    weight_initialization: "paper"
+    learning_rate: "paper"
+    batch_size: "paper"
+  convolution_padding_and_strides:
+    provenance: "unresolved"
+    reason: "The supplied paper text explicitly leaves these values unspecified."
+  random_seed:
+    provenance: "unresolved"
+    reason: "The supplied paper text does not specify random seeds."
+  exact_iterations:
+    provenance: "approximate_paper_value"
+    value: "Approximately 90 passes over the ILSVRC-2010 training set."
+  fine_tuning_hyperparameters:
+    provenance: "partially_unresolved"
+    reason: "The supplied paper text does not specify fine-tuning duration or learning rate."
+
+reference_results:
+  ilsvrc2010_test:
+    sparse_coding:
+      top1_error: 0.471
+      top5_error: 0.282
+    sift_fisher_vectors:
+      top1_error: 0.457
+      top5_error: 0.257
+    cnn:
+      top1_error: 0.375
+      top5_error: 0.170
+  ilsvrc2012_validation:
+    one_cnn:
+      top1_error: 0.407
+      top5_error: 0.182
+    five_cnn_ensemble:
+      top1_error: 0.381
+      top5_error: 0.164
+    one_pretrained_cnn:
+      top1_error: 0.390
+      top5_error: 0.166
+    seven_model_ensemble:
+      top1_error: 0.367
+      top5_error: 0.154
+  ilsvrc2012_test:
+    sift_fisher_vectors:
+      top5_error: 0.262
+    five_cnn_ensemble:
+      top5_error: 0.164
+    seven_model_ensemble:
+      top5_error: 0.153
+  imagenet_fall2009:
+    cnn_with_sixth_convolution:
+      top1_error: 0.674
+      top5_error: 0.409
+    prior_published_method:
+      top1_error: 0.781
+      top5_error: 0.609
+  ablation_improvements:
+    two_gpu_versus_single_gpu:
+      top1_error_reduction: 0.017
+      top5_error_reduction: 0.012
+    response_normalization:
+      top1_error_reduction: 0.014
+      top5_error_reduction: 0.012
+    overlapping_pooling:
+      top1_error_reduction: 0.004
+      top5_error_reduction: 0.003
+    pca_augmentation:
+      top1_error_reduction: "> 0.01"

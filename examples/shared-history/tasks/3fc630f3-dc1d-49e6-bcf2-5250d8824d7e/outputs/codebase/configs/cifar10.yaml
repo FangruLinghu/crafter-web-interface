@@ -1,0 +1,414 @@
+# CIFAR-10 experiments used for Figure 1 and the local-response-normalization
+# comparison.  Values are inherited from the canonical paper configuration and
+# overridden only for the CIFAR-10 experiments.
+schema_version: 1
+base_config: "configs/paper.yaml"
+
+paper:
+  name: "ImageNet Classification with Deep Convolutional Neural Networks"
+  architecture: "AlexNet"
+  citation: "Krizhevsky, Sutskever, and Hinton, NIPS 2012"
+
+provenance:
+  dataset:
+    name: "CIFAR-10"
+    source: "torchvision.datasets.CIFAR10"
+    provenance: "standard_cifar10_registry_source"
+  preprocessing:
+    provenance: "reconstructed"
+    note: "CIFAR-10 preprocessing is not specified in the supplied paper text."
+  augmentation:
+    provenance: "exact_paper_augmentation_unspecified"
+    note: "The standard CIFAR-10 crop and reflection transforms are used here."
+  model:
+    provenance: "paper_comparison_description"
+  training:
+    provenance: "partially_unresolved"
+    note: "The exact CIFAR-10 architecture and independently tuned learning rates are not specified."
+
+experiment:
+  name: "cifar10"
+  operation: "train"
+  type: "train_and_evaluate"
+  dataset: "cifar10"
+  model_variant: "cifar_relu"
+  activation: "relu"
+  num_classes: 10
+  output_dir: "results/cifar10"
+  seed: 0
+  splits:
+    train: "train"
+    validation: "validation"
+    test: "test"
+  lr_search:
+    enabled: true
+    values: [0.001, 0.003, 0.01, 0.03]
+    selection_metric: "training_error"
+    target_training_error: 0.25
+    independent_per_activation: true
+  requested_variants: ["relu", "tanh"]
+  evaluation:
+    split: "test"
+    report_top1: true
+    report_top5: true
+
+experiment_catalog:
+  cifar10_relu:
+    type: "train_and_evaluate"
+    dataset: "cifar10"
+    model_variant: "cifar_relu"
+    activation: "relu"
+    num_classes: 10
+    output_dir: "results/cifar10/relu"
+    seed: 0
+    training:
+      epochs: 90
+      learning_rate: 0.01
+      learning_rate_search:
+        values: [0.001, 0.003, 0.01, 0.03]
+        metric: "training_error"
+        target: 0.25
+    evaluation:
+      split: "test"
+      prediction_protocol: "single_center"
+
+  cifar10_tanh:
+    type: "train_and_evaluate"
+    dataset: "cifar10"
+    model_variant: "cifar_tanh"
+    activation: "tanh"
+    num_classes: 10
+    output_dir: "results/cifar10/tanh"
+    seed: 0
+    training:
+      epochs: 90
+      learning_rate: 0.01
+      learning_rate_search:
+        values: [0.001, 0.003, 0.01, 0.03]
+        metric: "training_error"
+        target: 0.25
+    evaluation:
+      split: "test"
+      prediction_protocol: "single_center"
+
+  cifar10_lrn_relu:
+    type: "train_and_evaluate"
+    dataset: "cifar10"
+    model_variant: "cifar_relu"
+    activation: "relu"
+    num_classes: 10
+    output_dir: "results/cifar10/lrn_relu"
+    seed: 0
+    model:
+      local_response_normalization:
+        enabled: true
+        k: 2.0
+        n: 5
+        alpha: 0.0001
+        beta: 0.75
+    training:
+      epochs: 90
+      learning_rate: 0.01
+    evaluation:
+      split: "test"
+      prediction_protocol: "single_center"
+
+  cifar10_no_lrn_relu:
+    type: "train_and_evaluate"
+    dataset: "cifar10"
+    model_variant: "cifar_relu"
+    activation: "relu"
+    num_classes: 10
+    output_dir: "results/cifar10/no_lrn_relu"
+    seed: 0
+    model:
+      local_response_normalization:
+        enabled: false
+    training:
+      epochs: 90
+      learning_rate: 0.01
+    evaluation:
+      split: "test"
+      prediction_protocol: "single_center"
+
+data:
+  name: "cifar10"
+  dataset: "cifar10"
+  root: "data/cifar10"
+  download: true
+  train_split: "train"
+  validation_split: "test"
+  test_split: "test"
+  num_classes: 10
+  num_train_samples: 50000
+  num_validation_samples: 10000
+  num_test_samples: 10000
+  image:
+    channels: 3
+    height: 32
+    width: 32
+  normalization:
+    mean: [0.4914, 0.4822, 0.4465]
+    std: [0.2470, 0.2435, 0.2616]
+  transform:
+    train:
+      random_crop:
+        enabled: true
+        padding: 4
+        size: 32
+      horizontal_flip:
+        enabled: true
+        probability: 0.5
+      normalize:
+        enabled: true
+    validation:
+      resize:
+        enabled: false
+      center_crop:
+        enabled: false
+        size: 32
+      normalize:
+        enabled: true
+    test:
+      resize:
+        enabled: false
+      center_crop:
+        enabled: false
+        size: 32
+      normalize:
+        enabled: true
+  data_loader:
+    batch_size: 128
+    num_workers: 4
+    pin_memory: true
+    drop_last: true
+
+datasets:
+  cifar10:
+    name: "CIFAR-10"
+    source: "torchvision.datasets.CIFAR10"
+    root: "data/cifar10"
+    download: true
+    splits:
+      train:
+        samples: 50000
+        transform: "train"
+      validation:
+        samples: 10000
+        transform: "validation"
+      test:
+        samples: 10000
+        transform: "test"
+
+preprocessing:
+  dataset: "cifar10"
+  resize_shorter_side:
+    enabled: false
+    size: 256
+  center_crop:
+    enabled: false
+    size: 32
+  mean_subtraction:
+    enabled: true
+    mean: [0.4914, 0.4822, 0.4465]
+  standardization:
+    enabled: true
+    mean: [0.4914, 0.4822, 0.4465]
+    std: [0.2470, 0.2435, 0.2616]
+
+augmentation:
+  train:
+    random_crop:
+      enabled: true
+      padding: 4
+      size: 32
+    horizontal_reflection:
+      enabled: true
+      probability: 0.5
+    pca_color:
+      enabled: false
+      alpha_std: 0.1
+  validation:
+    random_crop:
+      enabled: false
+    horizontal_reflection:
+      enabled: false
+    pca_color:
+      enabled: false
+  test:
+    random_crop:
+      enabled: false
+    horizontal_reflection:
+      enabled: false
+    pca_color:
+      enabled: false
+
+model:
+  name: "cifar10_relu"
+  weighted_layers: 8
+  num_convolution_layers: 5
+  num_fully_connected_layers: 3
+  num_classes: 10
+  activation:
+    name: "relu"
+  convolution:
+    input_channels: 3
+    conv1:
+      output_channels: 96
+      kernel_size: 11
+      stride: 4
+      padding: 2
+    conv2:
+      output_channels: 256
+      kernel_size: 5
+      stride: 1
+      padding: 2
+    conv3:
+      output_channels: 384
+      kernel_size: 3
+      stride: 1
+      padding: 1
+    conv4:
+      output_channels: 384
+      kernel_size: 3
+      stride: 1
+      padding: 1
+    conv5:
+      output_channels: 256
+      kernel_size: 3
+      stride: 1
+      padding: 1
+  fully_connected:
+    hidden_sizes: [4096, 4096]
+    output_size: 1000
+    dropout:
+      enabled: false
+      probability: 0.5
+    softmax_output: true
+  local_response_normalization:
+    enabled: true
+    k: 2.0
+    n: 5
+    alpha: 0.0001
+    beta: 0.75
+    placement:
+      after: ["conv1", "conv2"]
+  pooling:
+    type: "max"
+    window: 3
+    stride: 2
+    overlapping: true
+    placement:
+      after: ["conv1", "conv2", "conv5"]
+  sixth_convolution:
+    enabled: false
+    output_channels: null
+    kernel_size: null
+    stride: null
+    padding: null
+
+optimizer:
+  name: "sgd_momentum"
+  batch_size: 128
+  learning_rate: 0.01
+  momentum: 0.9
+  weight_decay: 0.0005
+  nesterov: false
+
+training:
+  epochs: 90
+  max_iterations: null
+  learning_rate_schedule:
+    name: "constant_per_activation_search"
+    factor: 0.1
+    patience: 1
+    monitor: "validation_error"
+    mode: "min"
+  validation:
+    enabled: true
+    interval: 1
+    split: "validation"
+  logging:
+    interval_iterations: 100
+    interval_epochs: 1
+  checkpoint:
+    save_best: true
+    save_latest: true
+    save_final: true
+    monitor: "validation_error"
+    mode: "min"
+  distributed:
+    enabled: false
+    num_processes: 1
+  precision: "float32"
+
+evaluation:
+  splits: ["validation", "test"]
+  test_split: "test"
+  metrics:
+    top1_error: true
+    top5_error: true
+    top1_accuracy: true
+    top5_accuracy: true
+    mean_loss: true
+  prediction_protocol:
+    mode: "single_center"
+    num_patches: 1
+    average_softmax: false
+  cache_predictions: false
+
+distributed:
+  enabled: false
+  backend: "nccl"
+  num_processes: 1
+  local_rank: 0
+  world_size: 1
+  init_method: "env://"
+
+inference:
+  device: "cuda"
+  num_workers: 4
+  pin_memory: true
+  checkpoint: null
+  resume: false
+
+initialization:
+  weights:
+    distribution: "normal"
+    mean: 0.0
+    std: 0.01
+  biases:
+    conv1: 0.0
+    conv2: 1.0
+    conv3: 0.0
+    conv4: 1.0
+    conv5: 1.0
+    fc1: 1.0
+    fc2: 1.0
+    fc3: 0.0
+    classifier: 0.0
+
+objective:
+  name: "multinomial_logistic_regression"
+  reduction: "mean"
+  label_smoothing: 0.0
+  class_weights: null
+
+reproducibility:
+  seed: 0
+  deterministic: false
+  cudnn_deterministic: false
+  cudnn_benchmark: true
+  worker_init_seed: 0
+
+paths:
+  output_root: "results"
+  data_root: "data"
+  checkpoint_root: "results/checkpoints"
+  metrics_root: "results/metrics"
+  predictions_root: "results/predictions"
+  features_root: "results/features"
+  figures_root: "results/figures"
+  tables_root: "results/tables"
+  logs_root: "results/logs"
+```

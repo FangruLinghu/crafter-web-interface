@@ -1,0 +1,988 @@
+## configs/reproduce.yaml
+schema_version: 1
+
+base_config: "configs/paper.yaml"
+
+manifest:
+  name: "alexnet_ilsvrc_reproduction"
+  paper_config: "configs/paper.yaml"
+  ablation_config: "configs/ablation.yaml"
+  cifar10_config: "configs/cifar10.yaml"
+  default_config: "configs/reproduce.yaml"
+  default_experiments:
+    - "cifar10_relu"
+    - "cifar10_tanh"
+    - "ilsvrc2010_main"
+    - "ilsvrc2010_sparse_coding"
+    - "ilsvrc2010_sift_fisher_vectors"
+    - "ilsvrc2010_table1"
+    - "ablation_two_gpu"
+    - "ablation_single_gpu"
+    - "ablation_response_normalization"
+    - "ablation_overlapping_pooling"
+    - "ablation_crop_reflection"
+    - "ablation_pca_augmentation"
+    - "ablation_dropout"
+    - "ablation_remove_conv1"
+    - "ablation_remove_conv2"
+    - "ablation_remove_conv3"
+    - "ablation_remove_conv4"
+    - "ablation_remove_conv5"
+    - "ilsvrc2012_seed_0"
+    - "ilsvrc2012_seed_1"
+    - "ilsvrc2012_seed_2"
+    - "ilsvrc2012_seed_3"
+    - "ilsvrc2012_seed_4"
+    - "ilsvrc2012_single"
+    - "ilsvrc2012_ensemble5"
+    - "fall2011_pretrain_seed_0"
+    - "fall2011_pretrain_seed_1"
+    - "ilsvrc2012_pretrained_seed_0"
+    - "ilsvrc2012_pretrained_seed_1"
+    - "ilsvrc2012_pretrained_single"
+    - "ilsvrc2012_ensemble7"
+    - "fall2009_train"
+    - "fall2009_evaluate"
+    - "fall2009_table"
+    - "figure1"
+    - "figure2"
+    - "figure3"
+    - "figure4"
+    - "table1"
+    - "table2"
+    - "final_audit"
+  stop_on_first_failure: true
+  append_to_existing_log: true
+  verify_required_outputs: true
+  execution:
+    preparation:
+      - "cifar10"
+      - "ilsvrc2010"
+      - "ilsvrc2012"
+      - "fall2011"
+      - "fall2009"
+    standard_seeds:
+      provenance: "reproduction_choice_not_paper"
+      values: [0, 1, 2, 3, 4]
+    pretrained_seeds:
+      provenance: "reproduction_choice_not_paper"
+      values: [0, 1]
+
+provenance:
+  paper:
+    architecture: "paper"
+    optimizer: "paper"
+    augmentation: "paper"
+    initialization: "paper"
+    dropout: "paper"
+    response_normalization: "paper"
+    pooling: "paper"
+    prediction_protocol: "paper"
+  unspecified:
+    random_seeds: "reproduction_choice_not_paper"
+    convolution_padding: "unresolved"
+    convolution_strides_after_conv1: "unresolved"
+    exact_iteration_count: "unresolved"
+    fine_tuning_transfer_policy: "partially_unresolved"
+    figure1_cifar_architecture: "exact_paper_augmentation_unspecified"
+
+dataset_catalog:
+  cifar10:
+    config_path: "configs/cifar10.yaml"
+    root: "data/cifar10"
+    num_classes: 10
+    train_examples: 50000
+    validation_examples: 0
+    test_examples: 10000
+    preparation:
+      - command: "python data/download.py --dataset cifar10"
+        required: true
+  ilsvrc2010:
+    config_path: "configs/paper.yaml"
+    root: "data/imagenet/ilsvrc2010"
+    num_classes: 1000
+    train_examples: 1200000
+    validation_examples: 50000
+    test_examples: 150000
+    labels_available:
+      train: true
+      validation: true
+      test: true
+    preparation:
+      - command: "python data/download.py --dataset ilsvrc2010"
+        required: true
+      - command: "python data/mean.py --dataset ilsvrc2010"
+        required: true
+      - command: "python data/pca.py --dataset ilsvrc2010"
+        required: true
+  ilsvrc2012:
+    config_path: "configs/paper.yaml"
+    root: "data/imagenet/ilsvrc2012"
+    num_classes: 1000
+    train_examples: 1200000
+    validation_examples: 50000
+    test_examples: null
+    labels_available:
+      train: true
+      validation: true
+      test: false
+    preparation:
+      - command: "python data/download.py --dataset ilsvrc2012"
+        required: true
+      - command: "python data/mean.py --dataset ilsvrc2012"
+        required: true
+      - command: "python data/pca.py --dataset ilsvrc2012"
+        required: true
+  fall2011:
+    config_path: "configs/paper.yaml"
+    root: "data/imagenet/fall2011"
+    num_classes: 22000
+    train_examples: 15000000
+    validation_examples: 0
+    test_examples: 0
+    labels_available:
+      train: true
+      validation: false
+      test: false
+    preparation:
+      - command: "python data/download.py --dataset fall2011"
+        required: true
+      - command: "python data/mean.py --dataset fall2011"
+        required: true
+      - command: "python data/pca.py --dataset fall2011"
+        required: true
+  fall2009:
+    config_path: "configs/paper.yaml"
+    root: "data/imagenet/fall2009"
+    num_classes: 10184
+    train_examples: null
+    validation_examples: 0
+    test_examples: null
+    split:
+      strategy: "deterministic_half"
+      training_fraction: 0.5
+      testing_fraction: 0.5
+      random_seed: 0
+    labels_available:
+      train: true
+      validation: false
+      test: true
+    preparation:
+      - command: "python data/download.py --dataset fall2009"
+        required: true
+      - command: "python data/mean.py --dataset fall2009"
+        required: true
+      - command: "python data/pca.py --dataset fall2009"
+        required: true
+      - command: "python data/fall2009.py --split 0.5"
+        required: true
+
+experiment_catalog:
+  cifar10_relu:
+    type: "train"
+    config_path: "configs/cifar10.yaml"
+    dataset: "cifar10"
+    model_variant: "cifar10_relu"
+    split: "train"
+    seed: 0
+    output_dir: "results/cifar10/relu"
+    dependencies: []
+    outputs:
+      metrics: "results/cifar10/relu/metrics.json"
+      curves: "results/cifar10/relu/curves.csv"
+      checkpoint: "results/cifar10/relu/checkpoint_best.pt"
+
+  cifar10_tanh:
+    type: "train"
+    config_path: "configs/cifar10.yaml"
+    dataset: "cifar10"
+    model_variant: "cifar10_tanh"
+    split: "train"
+    seed: 0
+    output_dir: "results/cifar10/tanh"
+    dependencies: []
+    outputs:
+      metrics: "results/cifar10/tanh/metrics.json"
+      curves: "results/cifar10/tanh/curves.csv"
+      checkpoint: "results/cifar10/tanh/checkpoint_best.pt"
+
+  ilsvrc2010_main:
+    type: "train_and_evaluate"
+    config_path: "configs/paper.yaml"
+    dataset: "ilsvrc2010"
+    model_variant: "two_gpu"
+    split: "train"
+    evaluation_split: "test"
+    seed: 0
+    output_dir: "results/ilsvrc2010/main"
+    dependencies:
+      - "cifar10_relu"
+      - "cifar10_tanh"
+    outputs:
+      metrics: "results/ilsvrc2010/main/metrics.json"
+      curves: "results/ilsvrc2010/main/curves.csv"
+      predictions: "results/ilsvrc2010/main/predictions.npz"
+      checkpoint: "results/ilsvrc2010/main/checkpoint_best.pt"
+
+  ilsvrc2010_sparse_coding:
+    type: "baseline"
+    config_path: "configs/reproduce.yaml"
+    dataset: "ilsvrc2010"
+    baseline: "sparse_coding"
+    split: "train"
+    evaluation_split: "test"
+    seed: 0
+    output_dir: "results/ilsvrc2010/sparse_coding"
+    dependencies:
+      - "ilsvrc2010_main"
+    outputs:
+      metrics: "results/ilsvrc2010/sparse_coding/metrics.json"
+      predictions: "results/ilsvrc2010/sparse_coding/predictions.npz"
+
+  ilsvrc2010_sift_fisher_vectors:
+    type: "baseline"
+    config_path: "configs/reproduce.yaml"
+    dataset: "ilsvrc2010"
+    baseline: "sift_fisher_vectors"
+    split: "train"
+    evaluation_split: "test"
+    seed: 0
+    output_dir: "results/ilsvrc2010/sift_fisher_vectors"
+    dependencies:
+      - "ilsvrc2010_main"
+    outputs:
+      metrics: "results/ilsvrc2010/sift_fisher_vectors/metrics.json"
+      predictions: "results/ilsvrc2010/sift_fisher_vectors/predictions.npz"
+
+  ilsvrc2010_table1:
+    type: "table"
+    config_path: "configs/reproduce.yaml"
+    table: "table1"
+    dataset: "ilsvrc2010"
+    evaluation_split: "test"
+    output_dir: "results/tables/table1"
+    dependencies:
+      - "ilsvrc2010_main"
+      - "ilsvrc2010_sparse_coding"
+      - "ilsvrc2010_sift_fisher_vectors"
+    inputs:
+      cnn_metrics: "results/ilsvrc2010/main/metrics.json"
+      sparse_coding_metrics: "results/ilsvrc2010/sparse_coding/metrics.json"
+      sift_fisher_vectors_metrics: "results/ilsvrc2010/sift_fisher_vectors/metrics.json"
+    outputs:
+      table: "results/tables/table1/table1.md"
+      data: "results/tables/table1/table1.json"
+
+  ablation_two_gpu:
+    type: "ablation"
+    config_path: "configs/ablation.yaml"
+    dataset: "ilsvrc2010"
+    variants: ["two_gpu"]
+    seed: 0
+    output_dir: "results/ablations/two_gpu"
+    dependencies:
+      - "ilsvrc2010_main"
+    outputs:
+      metrics: "results/ablations/two_gpu/metrics.json"
+      curves: "results/ablations/two_gpu/curves.csv"
+      summary: "results/ablations/two_gpu/summary.csv"
+
+  ablation_single_gpu:
+    type: "ablation"
+    config_path: "configs/ablation.yaml"
+    dataset: "ilsvrc2010"
+    variants: ["single_gpu"]
+    seed: 0
+    output_dir: "results/ablations/single_gpu"
+    dependencies:
+      - "ilsvrc2010_main"
+    outputs:
+      metrics: "results/ablations/single_gpu/metrics.json"
+      curves: "results/ablations/single_gpu/curves.csv"
+      summary: "results/ablations/single_gpu/summary.csv"
+
+  ablation_response_normalization:
+    type: "ablation"
+    config_path: "configs/ablation.yaml"
+    dataset: "ilsvrc2010"
+    variants: ["response_normalization", "no_response_normalization"]
+    seed: 0
+    output_dir: "results/ablations/response_normalization"
+    dependencies:
+      - "ilsvrc2010_main"
+    outputs:
+      metrics: "results/ablations/response_normalization/metrics.json"
+      curves: "results/ablations/response_normalization/curves.csv"
+      summary: "results/ablations/response_normalization/summary.csv"
+
+  ablation_overlapping_pooling:
+    type: "ablation"
+    config_path: "configs/ablation.yaml"
+    dataset: "ilsvrc2010"
+    variants: ["overlapping_pooling", "non_overlapping_pooling"]
+    seed: 0
+    output_dir: "results/ablations/overlapping_pooling"
+    dependencies:
+      - "ilsvrc2010_main"
+    outputs:
+      metrics: "results/ablations/overlapping_pooling/metrics.json"
+      curves: "results/ablations/overlapping_pooling/curves.csv"
+      summary: "results/ablations/overlapping_pooling/summary.csv"
+
+  ablation_crop_reflection:
+    type: "ablation"
+    config_path: "configs/ablation.yaml"
+    dataset: "ilsvrc2010"
+    variants: ["crop_reflection", "no_crop_reflection"]
+    seed: 0
+    output_dir: "results/ablations/crop_reflection"
+    dependencies:
+      - "ilsvrc2010_main"
+    outputs:
+      metrics: "results/ablations/crop_reflection/metrics.json"
+      curves: "results/ablations/crop_reflection/curves.csv"
+      summary: "results/ablations/crop_reflection/summary.csv"
+
+  ablation_pca_augmentation:
+    type: "ablation"
+    config_path: "configs/ablation.yaml"
+    dataset: "ilsvrc2010"
+    variants: ["pca_augmentation", "no_pca_augmentation"]
+    seed: 0
+    output_dir: "results/ablations/pca_augmentation"
+    dependencies:
+      - "ilsvrc2010_main"
+    outputs:
+      metrics: "results/ablations/pca_augmentation/metrics.json"
+      curves: "results/ablations/pca_augmentation/curves.csv"
+      summary: "results/ablations/pca_augmentation/summary.csv"
+
+  ablation_dropout:
+    type: "ablation"
+    config_path: "configs/ablation.yaml"
+    dataset: "ilsvrc2010"
+    variants: ["dropout", "no_dropout"]
+    seed: 0
+    output_dir: "results/ablations/dropout"
+    dependencies:
+      - "ilsvrc2010_main"
+    outputs:
+      metrics: "results/ablations/dropout/metrics.json"
+      curves: "results/ablations/dropout/curves.csv"
+      summary: "results/ablations/dropout/summary.csv"
+
+  ablation_remove_conv1:
+    type: "ablation"
+    config_path: "configs/ablation.yaml"
+    dataset: "ilsvrc2010"
+    variants: ["remove_conv1"]
+    remove_layers: ["conv1"]
+    seed: 0
+    output_dir: "results/ablations/remove_conv1"
+    dependencies:
+      - "ilsvrc2010_main"
+    outputs:
+      metrics: "results/ablations/remove_conv1/metrics.json"
+      curves: "results/ablations/remove_conv1/curves.csv"
+      summary: "results/ablations/remove_conv1/summary.csv"
+
+  ablation_remove_conv2:
+    type: "ablation"
+    config_path: "configs/ablation.yaml"
+    dataset: "ilsvrc2010"
+    variants: ["remove_conv2"]
+    remove_layers: ["conv2"]
+    seed: 0
+    output_dir: "results/ablations/remove_conv2"
+    dependencies:
+      - "ilsvrc2010_main"
+    outputs:
+      metrics: "results/ablations/remove_conv2/metrics.json"
+      curves: "results/ablations/remove_conv2/curves.csv"
+      summary: "results/ablations/remove_conv2/summary.csv"
+
+  ablation_remove_conv3:
+    type: "ablation"
+    config_path: "configs/ablation.yaml"
+    dataset: "ilsvrc2010"
+    variants: ["remove_conv3"]
+    remove_layers: ["conv3"]
+    seed: 0
+    output_dir: "results/ablations/remove_conv3"
+    dependencies:
+      - "ilsvrc2010_main"
+    outputs:
+      metrics: "results/ablations/remove_conv3/metrics.json"
+      curves: "results/ablations/remove_conv3/curves.csv"
+      summary: "results/ablations/remove_conv3/summary.csv"
+
+  ablation_remove_conv4:
+    type: "ablation"
+    config_path: "configs/ablation.yaml"
+    dataset: "ilsvrc2010"
+    variants: ["remove_conv4"]
+    remove_layers: ["conv4"]
+    seed: 0
+    output_dir: "results/ablations/remove_conv4"
+    dependencies:
+      - "ilsvrc2010_main"
+    outputs:
+      metrics: "results/ablations/remove_conv4/metrics.json"
+      curves: "results/ablations/remove_conv4/curves.csv"
+      summary: "results/ablations/remove_conv4/summary.csv"
+
+  ablation_remove_conv5:
+    type: "ablation"
+    config_path: "configs/ablation.yaml"
+    dataset: "ilsvrc2010"
+    variants: ["remove_conv5"]
+    remove_layers: ["conv5"]
+    seed: 0
+    output_dir: "results/ablations/remove_conv5"
+    dependencies:
+      - "ilsvrc2010_main"
+    outputs:
+      metrics: "results/ablations/remove_conv5/metrics.json"
+      curves: "results/ablations/remove_conv5/curves.csv"
+      summary: "results/ablations/remove_conv5/summary.csv"
+
+  ilsvrc2012_seed_0:
+    type: "train_and_evaluate"
+    config_path: "configs/paper.yaml"
+    dataset: "ilsvrc2012"
+    model_variant: "two_gpu"
+    split: "train"
+    evaluation_split: "validation"
+    seed: 0
+    output_dir: "results/ilsvrc2012/seed_0"
+    dependencies:
+      - "ablation_remove_conv5"
+    outputs:
+      metrics: "results/ilsvrc2012/seed_0/metrics.json"
+      curves: "results/ilsvrc2012/seed_0/curves.csv"
+      predictions: "results/ilsvrc2012/seed_0/predictions.npz"
+      checkpoint: "results/ilsvrc2012/seed_0/checkpoint_best.pt"
+
+  ilsvrc2012_seed_1:
+    type: "train_and_evaluate"
+    config_path: "configs/paper.yaml"
+    dataset: "ilsvrc2012"
+    model_variant: "two_gpu"
+    split: "train"
+    evaluation_split: "validation"
+    seed: 1
+    output_dir: "results/ilsvrc2012/seed_1"
+    dependencies:
+      - "ilsvrc2012_seed_0"
+    outputs:
+      metrics: "results/ilsvrc2012/seed_1/metrics.json"
+      curves: "results/ilsvrc2012/seed_1/curves.csv"
+      predictions: "results/ilsvrc2012/seed_1/predictions.npz"
+      checkpoint: "results/ilsvrc2012/seed_1/checkpoint_best.pt"
+
+  ilsvrc2012_seed_2:
+    type: "train_and_evaluate"
+    config_path: "configs/paper.yaml"
+    dataset: "ilsvrc2012"
+    model_variant: "two_gpu"
+    split: "train"
+    evaluation_split: "validation"
+    seed: 2
+    output_dir: "results/ilsvrc2012/seed_2"
+    dependencies:
+      - "ilsvrc2012_seed_1"
+    outputs:
+      metrics: "results/ilsvrc2012/seed_2/metrics.json"
+      curves: "results/ilsvrc2012/seed_2/curves.csv"
+      predictions: "results/ilsvrc2012/seed_2/predictions.npz"
+      checkpoint: "results/ilsvrc2012/seed_2/checkpoint_best.pt"
+
+  ilsvrc2012_seed_3:
+    type: "train_and_evaluate"
+    config_path: "configs/paper.yaml"
+    dataset: "ilsvrc2012"
+    model_variant: "two_gpu"
+    split: "train"
+    evaluation_split: "validation"
+    seed: 3
+    output_dir: "results/ilsvrc2012/seed_3"
+    dependencies:
+      - "ilsvrc2012_seed_2"
+    outputs:
+      metrics: "results/ilsvrc2012/seed_3/metrics.json"
+      curves: "results/ilsvrc2012/seed_3/curves.csv"
+      predictions: "results/ilsvrc2012/seed_3/predictions.npz"
+      checkpoint: "results/ilsvrc2012/seed_3/checkpoint_best.pt"
+
+  ilsvrc2012_seed_4:
+    type: "train_and_evaluate"
+    config_path: "configs/paper.yaml"
+    dataset: "ilsvrc2012"
+    model_variant: "two_gpu"
+    split: "train"
+    evaluation_split: "validation"
+    seed: 4
+    output_dir: "results/ilsvrc2012/seed_4"
+    dependencies:
+      - "ilsvrc2012_seed_3"
+    outputs:
+      metrics: "results/ilsvrc2012/seed_4/metrics.json"
+      curves: "results/ilsvrc2012/seed_4/curves.csv"
+      predictions: "results/ilsvrc2012/seed_4/predictions.npz"
+      checkpoint: "results/ilsvrc2012/seed_4/checkpoint_best.pt"
+
+  ilsvrc2012_single:
+    type: "evaluate"
+    config_path: "configs/paper.yaml"
+    dataset: "ilsvrc2012"
+    model_variant: "two_gpu"
+    split: "validation"
+    evaluation_split: "validation"
+    seed: 0
+    output_dir: "results/ilsvrc2012/single"
+    dependencies:
+      - "ilsvrc2012_seed_0"
+    checkpoints:
+      - "results/ilsvrc2012/seed_0/checkpoint_best.pt"
+    outputs:
+      metrics: "results/ilsvrc2012/single/metrics.json"
+      predictions: "results/ilsvrc2012/single/predictions.npz"
+
+  ilsvrc2012_ensemble5:
+    type: "ensemble_evaluation"
+    config_path: "configs/paper.yaml"
+    dataset: "ilsvrc2012"
+    split: "validation"
+    evaluation_split: "validation"
+    output_dir: "results/ilsvrc2012/ensemble5"
+    member_experiments:
+      - "ilsvrc2012_seed_0"
+      - "ilsvrc2012_seed_1"
+      - "ilsvrc2012_seed_2"
+      - "ilsvrc2012_seed_3"
+      - "ilsvrc2012_seed_4"
+    dependencies:
+      - "ilsvrc2012_single"
+      - "ilsvrc2012_seed_1"
+      - "ilsvrc2012_seed_2"
+      - "ilsvrc2012_seed_3"
+      - "ilsvrc2012_seed_4"
+    outputs:
+      metrics: "results/ilsvrc2012/ensemble5/metrics.json"
+      member_metrics: "results/ilsvrc2012/ensemble5/member_metrics.json"
+      predictions: "results/ilsvrc2012/ensemble5/predictions.npz"
+
+  fall2011_pretrain_seed_0:
+    type: "pretrain"
+    config_path: "configs/paper.yaml"
+    dataset: "fall2011"
+    model_variant: "sixth_convolution"
+    split: "train"
+    seed: 0
+    output_dir: "results/fall2011/pretrain_seed_0"
+    dependencies:
+      - "ilsvrc2012_ensemble5"
+    outputs:
+      metrics: "results/fall2011/pretrain_seed_0/metrics.json"
+      curves: "results/fall2011/pretrain_seed_0/curves.csv"
+      checkpoint: "results/fall2011/pretrain_seed_0/checkpoint_best.pt"
+
+  fall2011_pretrain_seed_1:
+    type: "pretrain"
+    config_path: "configs/paper.yaml"
+    dataset: "fall2011"
+    model_variant: "sixth_convolution"
+    split: "train"
+    seed: 1
+    output_dir: "results/fall2011/pretrain_seed_1"
+    dependencies:
+      - "fall2011_pretrain_seed_0"
+    outputs:
+      metrics: "results/fall2011/pretrain_seed_1/metrics.json"
+      curves: "results/fall2011/pretrain_seed_1/curves.csv"
+      checkpoint: "results/fall2011/pretrain_seed_1/checkpoint_best.pt"
+
+  ilsvrc2012_pretrained_seed_0:
+    type: "fine_tune"
+    config_path: "configs/paper.yaml"
+    dataset: "ilsvrc2012"
+    model_variant: "sixth_convolution"
+    split: "train"
+    evaluation_split: "validation"
+    seed: 0
+    output_dir: "results/ilsvrc2012/pretrained_seed_0"
+    dependencies:
+      - "fall2011_pretrain_seed_0"
+    checkpoints:
+      pretrained: "results/fall2011/pretrain_seed_0/checkpoint_best.pt"
+    outputs:
+      metrics: "results/ilsvrc2012/pretrained_seed_0/metrics.json"
+      curves: "results/ilsvrc2012/pretrained_seed_0/curves.csv"
+      predictions: "results/ilsvrc2012/pretrained_seed_0/predictions.npz"
+      checkpoint: "results/ilsvrc2012/pretrained_seed_0/checkpoint_best.pt"
+
+  ilsvrc2012_pretrained_seed_1:
+    type: "fine_tune"
+    config_path: "configs/paper.yaml"
+    dataset: "ilsvrc2012"
+    model_variant: "sixth_convolution"
+    split: "train"
+    evaluation_split: "validation"
+    seed: 1
+    output_dir: "results/ilsvrc2012/pretrained_seed_1"
+    dependencies:
+      - "fall2011_pretrain_seed_1"
+    checkpoints:
+      pretrained: "results/fall2011/pretrain_seed_1/checkpoint_best.pt"
+    outputs:
+      metrics: "results/ilsvrc2012/pretrained_seed_1/metrics.json"
+      curves: "results/ilsvrc2012/pretrained_seed_1/curves.csv"
+      predictions: "results/ilsvrc2012/pretrained_seed_1/predictions.npz"
+      checkpoint: "results/ilsvrc2012/pretrained_seed_1/checkpoint_best.pt"
+
+  ilsvrc2012_pretrained_single:
+    type: "evaluate"
+    config_path: "configs/paper.yaml"
+    dataset: "ilsvrc2012"
+    model_variant: "sixth_convolution"
+    split: "validation"
+    evaluation_split: "validation"
+    seed: 0
+    output_dir: "results/ilsvrc2012/pretrained_single"
+    dependencies:
+      - "ilsvrc2012_pretrained_seed_0"
+    checkpoints:
+      - "results/ilsvrc2012/pretrained_seed_0/checkpoint_best.pt"
+    outputs:
+      metrics: "results/ilsvrc2012/pretrained_single/metrics.json"
+      predictions: "results/ilsvrc2012/pretrained_single/predictions.npz"
+
+  ilsvrc2012_ensemble7:
+    type: "ensemble_evaluation"
+    config_path: "configs/paper.yaml"
+    dataset: "ilsvrc2012"
+    split: "validation"
+    evaluation_split: "validation"
+    output_dir: "results/ilsvrc2012/ensemble7"
+    member_experiments:
+      - "ilsvrc2012_seed_0"
+      - "ilsvrc2012_seed_1"
+      - "ilsvrc2012_seed_2"
+      - "ilsvrc2012_seed_3"
+      - "ilsvrc2012_seed_4"
+      - "ilsvrc2012_pretrained_seed_0"
+      - "ilsvrc2012_pretrained_seed_1"
+    dependencies:
+      - "ilsvrc2012_ensemble5"
+      - "ilsvrc2012_pretrained_single"
+      - "ilsvrc2012_pretrained_seed_1"
+    outputs:
+      metrics: "results/ilsvrc2012/ensemble7/metrics.json"
+      member_metrics: "results/ilsvrc2012/ensemble7/member_metrics.json"
+      predictions: "results/ilsvrc2012/ensemble7/predictions.npz"
+
+  fall2009_train:
+    type: "train"
+    config_path: "configs/paper.yaml"
+    dataset: "fall2009"
+    model_variant: "sixth_convolution"
+    split: "train"
+    seed: 0
+    output_dir: "results/fall2009/train"
+    dependencies:
+      - "ilsvrc2012_ensemble7"
+    outputs:
+      metrics: "results/fall2009/train/metrics.json"
+      curves: "results/fall2009/train/curves.csv"
+      checkpoint: "results/fall2009/train/checkpoint_best.pt"
+
+  fall2009_evaluate:
+    type: "evaluate"
+    config_path: "configs/paper.yaml"
+    dataset: "fall2009"
+    model_variant: "sixth_convolution"
+    split: "test"
+    evaluation_split: "test"
+    seed: 0
+    output_dir: "results/fall2009/evaluate"
+    dependencies:
+      - "fall2009_train"
+    checkpoints:
+      - "results/fall2009/train/checkpoint_best.pt"
+    outputs:
+      metrics: "results/fall2009/evaluate/metrics.json"
+      predictions: "results/fall2009/evaluate/predictions.npz"
+
+  fall2009_table:
+    type: "table"
+    config_path: "configs/reproduce.yaml"
+    table: "fall2009"
+    dataset: "fall2009"
+    evaluation_split: "test"
+    output_dir: "results/tables/fall2009"
+    dependencies:
+      - "fall2009_evaluate"
+    inputs:
+      cnn_metrics: "results/fall2009/evaluate/metrics.json"
+    outputs:
+      table: "results/tables/fall2009/fall2009.md"
+      data: "results/tables/fall2009/fall2009.json"
+
+  figure1:
+    type: "figure"
+    config_path: "configs/cifar10.yaml"
+    figure: "figure1"
+    dataset: "cifar10"
+    output_dir: "results/figures/figure1"
+    dependencies:
+      - "cifar10_relu"
+      - "cifar10_tanh"
+    inputs:
+      relu_curves: "results/cifar10/relu/curves.csv"
+      tanh_curves: "results/cifar10/tanh/curves.csv"
+    outputs:
+      png: "results/figures/figure1/figure1.png"
+      pdf: "results/figures/figure1/figure1.pdf"
+
+  figure2:
+    type: "figure"
+    config_path: "configs/paper.yaml"
+    figure: "figure2"
+    model_variant: "two_gpu"
+    output_dir: "results/figures/figure2"
+    dependencies:
+      - "ilsvrc2010_main"
+    outputs:
+      png: "results/figures/figure2/figure2.png"
+      pdf: "results/figures/figure2/figure2.pdf"
+
+  figure3:
+    type: "figure"
+    config_path: "configs/paper.yaml"
+    figure: "figure3"
+    dataset: "ilsvrc2010"
+    model_variant: "two_gpu"
+    output_dir: "results/figures/figure3"
+    dependencies:
+      - "ilsvrc2010_main"
+    checkpoints:
+      - "results/ilsvrc2010/main/checkpoint_best.pt"
+    outputs:
+      png: "results/figures/figure3/figure3.png"
+      pdf: "results/figures/figure3/figure3.pdf"
+
+  figure4:
+    type: "figure"
+    config_path: "configs/paper.yaml"
+    figure: "figure4"
+    dataset: "ilsvrc2010"
+    model_variant: "two_gpu"
+    output_dir: "results/figures/figure4"
+    dependencies:
+      - "ilsvrc2010_main"
+    checkpoints:
+      - "results/ilsvrc2010/main/checkpoint_best.pt"
+    inputs:
+      predictions: "results/ilsvrc2010/main/predictions.npz"
+    outputs:
+      png: "results/figures/figure4/figure4.png"
+      pdf: "results/figures/figure4/figure4.pdf"
+      features: "results/figures/figure4/features.npz"
+
+  table1:
+    type: "table"
+    config_path: "configs/reproduce.yaml"
+    table: "table1"
+    dataset: "ilsvrc2010"
+    evaluation_split: "test"
+    output_dir: "results/tables/table1_final"
+    dependencies:
+      - "ilsvrc2010_table1"
+    inputs:
+      cnn_metrics: "results/ilsvrc2010/main/metrics.json"
+      sparse_coding_metrics: "results/ilsvrc2010/sparse_coding/metrics.json"
+      sift_fisher_vectors_metrics: "results/ilsvrc2010/sift_fisher_vectors/metrics.json"
+    outputs:
+      table: "results/tables/table1_final/table1.md"
+      data: "results/tables/table1_final/table1.json"
+
+  table2:
+    type: "table"
+    config_path: "configs/reproduce.yaml"
+    table: "table2"
+    dataset: "ilsvrc2012"
+    evaluation_split: "validation"
+    output_dir: "results/tables/table2"
+    dependencies:
+      - "ilsvrc2012_ensemble7"
+    inputs:
+      single_metrics: "results/ilsvrc2012/single/metrics.json"
+      ensemble5_metrics: "results/ilsvrc2012/ensemble5/metrics.json"
+      pretrained_single_metrics: "results/ilsvrc2012/pretrained_single/metrics.json"
+      ensemble7_metrics: "results/ilsvrc2012/ensemble7/metrics.json"
+    outputs:
+      table: "results/tables/table2/table2.md"
+      data: "results/tables/table2/table2.json"
+
+  final_audit:
+    type: "aggregate_audit"
+    config_path: "configs/reproduce.yaml"
+    output_dir: "results/audit"
+    dependencies:
+      - "figure1"
+      - "figure2"
+      - "figure3"
+      - "figure4"
+      - "table1"
+      - "table2"
+      - "fall2009_table"
+    outputs:
+      manifest: "results/audit/output_manifest.json"
+      report: "results/audit/audit_report.json"
+      resolved_configurations: "results/audit/resolved_configurations.json"
+
+required_outputs:
+  - experiment: "cifar10_relu"
+    path: "results/cifar10/relu/metrics.json"
+    required: true
+  - experiment: "cifar10_relu"
+    path: "results/cifar10/relu/curves.csv"
+    required: true
+  - experiment: "cifar10_tanh"
+    path: "results/cifar10/tanh/metrics.json"
+    required: true
+  - experiment: "cifar10_tanh"
+    path: "results/cifar10/tanh/curves.csv"
+    required: true
+  - experiment: "ilsvrc2010_main"
+    path: "results/ilsvrc2010/main/metrics.json"
+    required: true
+  - experiment: "ilsvrc2010_main"
+    path: "results/ilsvrc2010/main/predictions.npz"
+    required: true
+  - experiment: "ilsvrc2010_main"
+    path: "results/ilsvrc2010/main/checkpoint_best.pt"
+    required: true
+  - experiment: "ilsvrc2010_sparse_coding"
+    path: "results/ilsvrc2010/sparse_coding/metrics.json"
+    required: true
+  - experiment: "ilsvrc2010_sift_fisher_vectors"
+    path: "results/ilsvrc2010/sift_fisher_vectors/metrics.json"
+    required: true
+  - experiment: "ablation_two_gpu"
+    path: "results/ablations/two_gpu/metrics.json"
+    required: true
+  - experiment: "ablation_single_gpu"
+    path: "results/ablations/single_gpu/metrics.json"
+    required: true
+  - experiment: "ablation_response_normalization"
+    path: "results/ablations/response_normalization/metrics.json"
+    required: true
+  - experiment: "ablation_overlapping_pooling"
+    path: "results/ablations/overlapping_pooling/metrics.json"
+    required: true
+  - experiment: "ablation_crop_reflection"
+    path: "results/ablations/crop_reflection/metrics.json"
+    required: true
+  - experiment: "ablation_pca_augmentation"
+    path: "results/ablations/pca_augmentation/metrics.json"
+    required: true
+  - experiment: "ablation_dropout"
+    path: "results/ablations/dropout/metrics.json"
+    required: true
+  - experiment: "ablation_remove_conv1"
+    path: "results/ablations/remove_conv1/metrics.json"
+    required: true
+  - experiment: "ablation_remove_conv2"
+    path: "results/ablations/remove_conv2/metrics.json"
+    required: true
+  - experiment: "ablation_remove_conv3"
+    path: "results/ablations/remove_conv3/metrics.json"
+    required: true
+  - experiment: "ablation_remove_conv4"
+    path: "results/ablations/remove_conv4/metrics.json"
+    required: true
+  - experiment: "ablation_remove_conv5"
+    path: "results/ablations/remove_conv5/metrics.json"
+    required: true
+  - experiment: "ilsvrc2012_seed_0"
+    path: "results/ilsvrc2012/seed_0/checkpoint_best.pt"
+    required: true
+  - experiment: "ilsvrc2012_seed_1"
+    path: "results/ilsvrc2012/seed_1/checkpoint_best.pt"
+    required: true
+  - experiment: "ilsvrc2012_seed_2"
+    path: "results/ilsvrc2012/seed_2/checkpoint_best.pt"
+    required: true
+  - experiment: "ilsvrc2012_seed_3"
+    path: "results/ilsvrc2012/seed_3/checkpoint_best.pt"
+    required: true
+  - experiment: "ilsvrc2012_seed_4"
+    path: "results/ilsvrc2012/seed_4/checkpoint_best.pt"
+    required: true
+  - experiment: "ilsvrc2012_ensemble5"
+    path: "results/ilsvrc2012/ensemble5/metrics.json"
+    required: true
+  - experiment: "fall2011_pretrain_seed_0"
+    path: "results/fall2011/pretrain_seed_0/checkpoint_best.pt"
+    required: true
+  - experiment: "fall2011_pretrain_seed_1"
+    path: "results/fall2011/pretrain_seed_1/checkpoint_best.pt"
+    required: true
+  - experiment: "ilsvrc2012_pretrained_seed_0"
+    path: "results/ilsvrc2012/pretrained_seed_0/checkpoint_best.pt"
+    required: true
+  - experiment: "ilsvrc2012_pretrained_seed_1"
+    path: "results/ilsvrc2012/pretrained_seed_1/checkpoint_best.pt"
+    required: true
+  - experiment: "ilsvrc2012_ensemble7"
+    path: "results/ilsvrc2012/ensemble7/metrics.json"
+    required: true
+  - experiment: "fall2009_train"
+    path: "results/fall2009/train/checkpoint_best.pt"
+    required: true
+  - experiment: "fall2009_evaluate"
+    path: "results/fall2009/evaluate/metrics.json"
+    required: true
+  - experiment: "fall2009_table"
+    path: "results/tables/fall2009/fall2009.json"
+    required: true
+  - experiment: "figure1"
+    path: "results/figures/figure1/figure1.png"
+    required: true
+  - experiment: "figure1"
+    path: "results/figures/figure1/figure1.pdf"
+    required: true
+  - experiment: "figure2"
+    path: "results/figures/figure2/figure2.png"
+    required: true
+  - experiment: "figure2"
+    path: "results/figures/figure2/figure2.pdf"
+    required: true
+  - experiment: "figure3"
+    path: "results/figures/figure3/figure3.png"
+    required: true
+  - experiment: "figure3"
+    path: "results/figures/figure3/figure3.pdf"
+    required: true
+  - experiment: "figure4"
+    path: "results/figures/figure4/figure4.png"
+    required: true
+  - experiment: "figure4"
+    path: "results/figures/figure4/figure4.pdf"
+    required: true
+  - experiment: "table1"
+    path: "results/tables/table1_final/table1.json"
+    required: true
+  - experiment: "table2"
+    path: "results/tables/table2/table2.json"
+    required: true
+  - experiment: "final_audit"
+    path: "results/audit/output_manifest.json"
+    required: true
+  - experiment: "final_audit"
+    path: "results/audit/audit_report.json"
+    required: true
+  - experiment: "final_audit"
+    path: "results/audit/resolved_configurations.json"
+    required: true

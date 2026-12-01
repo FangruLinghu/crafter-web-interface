@@ -50,6 +50,8 @@ See [Crafter integration](docs/CRAFTER_INTEGRATION.md) for adapter behavior, gen
 
 ## Optional shared task history
 
+This branch includes three AlexNet runs in `examples/shared-history`, one completed and two failed. From the repository root, run `npm run history:open -- examples/shared-history` and open `http://127.0.0.1:3001` to see their logs and published files. The snapshot omits the original PDFs and abbreviates local home directories in the logs as `~`.
+
 On the `feature/history-snapshots` branch, export from a running Crafter Web instance and share the resulting directory. Teammates on the same branch can open it in a separate read-only viewer with Node.js 22.13 or later. The usual `npm start` continues to load local history.
 
 ```sh

@@ -1,0 +1,411 @@
+## configs/ablation.yaml
+"""Ablation matrix for the AlexNet reproduction.
+
+All baseline settings are inherited from ``configs/paper.yaml``.  The
+overrides in this file only change the component under study; no ablation
+changes the objective, optimizer, evaluation protocol, or other paper
+settings unintentionally.
+"""
+
+base_config: configs/paper.yaml
+
+schema_version: 1
+
+provenance:
+  ablation_matrix:
+    provenance: reconstructed
+    source: "AlexNet paper ablations and supplied reproduction specification"
+  paper_hyperparameters:
+    provenance: paper
+  unspecified_seeds:
+    provenance: unresolved
+
+experiment_catalog:
+  activation_relu_vs_tanh:
+    type: ablation
+    description: "ReLU versus tanh nonlinearities on CIFAR-10."
+    dataset: cifar10
+    output_dir: results/ablations/activation
+    variants:
+      - name: relu
+        model:
+          activation:
+            name: relu
+        training:
+          regularization:
+            enabled: false
+      - name: tanh
+        model:
+          activation:
+            name: tanh
+        training:
+          regularization:
+            enabled: false
+          learning_rate_search:
+            enabled: true
+      - name: logistic_sigmoid
+        model:
+          activation:
+            name: logistic_sigmoid
+        training:
+          regularization:
+            enabled: false
+          learning_rate_search:
+            enabled: true
+
+  response_normalization:
+    type: ablation
+    description: "Compare local response normalization with no normalization."
+    dataset: cifar10
+    output_dir: results/ablations/response_normalization
+    variants:
+      - name: with_response_normalization
+        model:
+          local_response_normalization:
+            enabled: true
+            k: 2
+            n: 5
+            alpha: 0.0001
+            beta: 0.75
+      - name: without_response_normalization
+        model:
+          local_response_normalization:
+            enabled: false
+
+  pooling_overlap:
+    type: ablation
+    description: "Compare overlapping and non-overlapping max pooling."
+    dataset: ilsvrc2010
+    output_dir: results/ablations/pooling
+    variants:
+      - name: overlapping_pooling
+        model:
+          pooling:
+            type: max
+            window: 3
+            stride: 2
+      - name: non_overlapping_pooling
+        model:
+          pooling:
+            type: max
+            window: 2
+            stride: 2
+
+  crop_reflection_augmentation:
+    type: ablation
+    description: "Remove random crop and horizontal-reflection augmentation."
+    dataset: ilsvrc2010
+    output_dir: results/ablations/crop_reflection
+    variants:
+      - name: with_crop_reflection
+        augmentation:
+          train:
+            random_crop:
+              enabled: true
+              size: 224
+            horizontal_reflection:
+              enabled: true
+              probability: 0.5
+            pca_color:
+              enabled: true
+              alpha_std: 0.1
+      - name: without_crop_reflection
+        augmentation:
+          train:
+            random_crop:
+              enabled: false
+            horizontal_reflection:
+              enabled: false
+            pca_color:
+              enabled: true
+              alpha_std: 0.1
+
+  pca_color_augmentation:
+    type: ablation
+    description: "Remove PCA-based RGB intensity and color perturbation."
+    dataset: ilsvrc2010
+    output_dir: results/ablations/pca_color
+    variants:
+      - name: with_pca_color
+        augmentation:
+          train:
+            random_crop:
+              enabled: true
+              size: 224
+            horizontal_reflection:
+              enabled: true
+              probability: 0.5
+            pca_color:
+              enabled: true
+              alpha_std: 0.1
+      - name: without_pca_color
+        augmentation:
+          train:
+            random_crop:
+              enabled: true
+              size: 224
+            horizontal_reflection:
+              enabled: true
+              probability: 0.5
+            pca_color:
+              enabled: false
+
+  dropout:
+    type: ablation
+    description: "Compare p=0.5 dropout in FC1 and FC2 with no dropout."
+    dataset: ilsvrc2010
+    output_dir: results/ablations/dropout
+    variants:
+      - name: with_dropout
+        model:
+          dropout:
+            enabled: true
+            probability: 0.5
+            layers:
+              - fc1
+              - fc2
+      - name: without_dropout
+        model:
+          dropout:
+            enabled: false
+            probability: 0.0
+            layers: []
+
+  two_gpu_connectivity:
+    type: ablation
+    description: "Compare the restricted two-GPU model with the half-width single-GPU model."
+    dataset: ilsvrc2010
+    output_dir: results/ablations/gpu_connectivity
+    variants:
+      - name: two_gpu
+        model:
+          model_variant: two_gpu
+          gpu_partition:
+            enabled: true
+            num_gpus: 2
+            conv1_kernels_per_gpu: 48
+            conv2_connectivity: same_gpu
+            conv3_connectivity: cross_gpu
+            conv4_connectivity: same_gpu
+            conv5_connectivity: same_gpu
+            fully_connected_connectivity: global
+      - name: single_gpu_half_width
+        model:
+          model_variant: single_gpu
+          gpu_partition:
+            enabled: false
+            num_gpus: 1
+          convolution:
+            half_width: true
+
+  convolution_depth:
+    type: ablation
+    description: "Remove one convolutional layer at a time from the five-convolution CNN."
+    dataset: ilsvrc2010
+    output_dir: results/ablations/convolution_depth
+    variants:
+      - name: full_model
+        model:
+          removed_conv_layer: null
+      - name: remove_conv1
+        model:
+          removed_conv_layer: conv1
+          downstream_dimension_rebuild: consistent
+      - name: remove_conv2
+        model:
+          removed_conv_layer: conv2
+          downstream_dimension_rebuild: consistent
+      - name: remove_conv3
+        model:
+          removed_conv_layer: conv3
+          downstream_dimension_rebuild: consistent
+      - name: remove_conv4
+        model:
+          removed_conv_layer: conv4
+          downstream_dimension_rebuild: consistent
+      - name: remove_conv5
+        model:
+          removed_conv_layer: conv5
+          downstream_dimension_rebuild: consistent
+
+  sixth_convolution:
+    type: ablation
+    description: "Compare the five-convolution CNN with the sixth-convolution large-vocabulary model."
+    dataset: fall2009
+    output_dir: results/ablations/sixth_convolution
+    variants:
+      - name: standard_five_convolution
+        model:
+          sixth_convolution:
+            enabled: false
+      - name: sixth_convolution
+        model:
+          sixth_convolution:
+            enabled: true
+
+  cnn_ensemble:
+    type: ablation
+    description: "Compare a single CNN with the paper's CNN ensembles."
+    dataset: ilsvrc2012
+    output_dir: results/ablations/cnn_ensemble
+    variants:
+      - name: one_cnn
+        ensemble:
+          enabled: false
+          members: []
+      - name: five_cnn_ensemble
+        ensemble:
+          enabled: true
+          member_count: 5
+          averaging: softmax
+      - name: one_pretrained_cnn
+        ensemble:
+          enabled: false
+          members: []
+        pretrained:
+          enabled: true
+          dataset: fall2011
+          num_classes: 22000
+          fine_tune_dataset: ilsvrc2012
+      - name: seven_cnn_ensemble
+        ensemble:
+          enabled: true
+          member_count: 7
+          standard_member_count: 5
+          pretrained_member_count: 2
+          averaging: softmax
+
+  test_time_prediction:
+    type: ablation
+    description: "Compare ten-patch test-time averaging with a single center patch."
+    dataset: ilsvrc2010
+    output_dir: results/ablations/test_time_prediction
+    variants:
+      - name: ten_patch_softmax_average
+        inference:
+          prediction_protocol: ten_patch
+          num_patches: 10
+          include_reflections: true
+          averaging: softmax
+      - name: center_patch
+        inference:
+          prediction_protocol: center_patch
+          num_patches: 1
+          include_reflections: false
+          averaging: softmax
+
+  learning_rate_search:
+    type: ablation
+    description: "Independent learning-rate search for saturating and rectified activations."
+    dataset: cifar10
+    output_dir: results/ablations/learning_rate_search
+    variants:
+      - name: relu_learning_rate_search
+        model:
+          activation:
+            name: relu
+        training:
+          learning_rate_search:
+            enabled: true
+            metric: iterations_to_25_percent_training_error
+            target_training_error: 0.25
+      - name: tanh_learning_rate_search
+        model:
+          activation:
+            name: tanh
+        training:
+          learning_rate_search:
+            enabled: true
+            metric: iterations_to_25_percent_training_error
+            target_training_error: 0.25
+
+  full_ablation_matrix:
+    type: ablation
+    description: "Run the complete independently selectable ablation matrix."
+    dataset: ilsvrc2010
+    output_dir: results/ablations/full
+    variants:
+      - name: baseline
+        model:
+          model_variant: two_gpu
+          activation:
+            name: relu
+          local_response_normalization:
+            enabled: true
+            k: 2
+            n: 5
+            alpha: 0.0001
+            beta: 0.75
+          pooling:
+            type: max
+            window: 3
+            stride: 2
+          dropout:
+            enabled: true
+            probability: 0.5
+            layers:
+              - fc1
+              - fc2
+        augmentation:
+          train:
+            random_crop:
+              enabled: true
+              size: 224
+            horizontal_reflection:
+              enabled: true
+              probability: 0.5
+            pca_color:
+              enabled: true
+              alpha_std: 0.1
+      - name: no_response_normalization
+        model:
+          local_response_normalization:
+            enabled: false
+      - name: non_overlapping_pooling
+        model:
+          pooling:
+            type: max
+            window: 2
+            stride: 2
+      - name: no_crop_reflection
+        augmentation:
+          train:
+            random_crop:
+              enabled: false
+            horizontal_reflection:
+              enabled: false
+            pca_color:
+              enabled: true
+              alpha_std: 0.1
+      - name: no_pca_augmentation
+        augmentation:
+          train:
+            random_crop:
+              enabled: true
+              size: 224
+            horizontal_reflection:
+              enabled: true
+              probability: 0.5
+            pca_color:
+              enabled: false
+      - name: no_dropout
+        model:
+          dropout:
+            enabled: false
+            probability: 0.0
+            layers: []
+      - name: remove_conv1
+        model:
+          removed_conv_layer: conv1
+      - name: remove_conv2
+        model:
+          removed_conv_layer: conv2
+      - name: remove_conv3
+        model:
+          removed_conv_layer: conv3
+      - name: remove_conv4
+        model:
+          removed_conv_layer: conv4
+      - name: remove_conv5
+        model:
+          removed_conv_layer: conv5

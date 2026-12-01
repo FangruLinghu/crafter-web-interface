@@ -1,0 +1,578 @@
+[server] Parsing paper.
+{"event": "preprocessing", "parser": "mineru", "backend": "pipeline", "device": "cpu"}
+Matplotlib is building the font cache; this may take a moment.
+objc[33568]: Class AVFFrameReceiver is implemented in both ~/miniconda3/envs/ptc/lib/python3.10/site-packages/cv2/.dylibs/libavdevice.61.3.100.dylib (0x124c8c3a8) and ~/miniconda3/envs/ptc/lib/python3.10/site-packages/av/.dylibs/libavdevice.62.1.100.dylib (0x1507e43a8). One of the two will be used. Which one is undefined.
+objc[33568]: Class AVFAudioReceiver is implemented in both ~/miniconda3/envs/ptc/lib/python3.10/site-packages/cv2/.dylibs/libavdevice.61.3.100.dylib (0x124c8c3f8) and ~/miniconda3/envs/ptc/lib/python3.10/site-packages/av/.dylibs/libavdevice.62.1.100.dylib (0x1507e43f8). One of the two will be used. Which one is undefined.
+Creating new Ultralytics Settings v0.0.6 file ✅ 
+View Ultralytics Settings with 'yolo settings' or at '~/GitHub/crafter-web/var/ptc/tasks/3fc630f3-dc1d-49e6-bcf2-5250d8824d7e/work/cache/ultralytics/Ultralytics/settings.json'
+Update Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/quickstart/#ultralytics-settings.
+2026-11-30 22:41:35.507 | INFO     | mineru.backend.pipeline.pipeline_analyze:doc_analyze:129 - Batch 1/1: 9 pages/9 pages
+2026-11-30 22:41:35.514 | INFO     | mineru.backend.pipeline.pipeline_analyze:batch_image_analyze:189 - GPU Memory: 1 GB, Batch Ratio: 1. 
+2026-11-30 22:41:35.514 | INFO     | mineru.backend.pipeline.model_init:__init__:209 - DocAnalysis init, this may take some times......
+2026-11-30 22:41:39.262 | INFO     | mineru.backend.pipeline.model_init:__init__:271 - DocAnalysis init done!
+2026-11-30 22:41:39.262 | INFO     | mineru.backend.pipeline.pipeline_analyze:custom_model_init:65 - model init cost: 3.7472760677337646
+Layout Predict:   0%|          | 0/9 [00:00<?, ?it/s]Layout Predict:  11%|█         | 1/9 [00:02<00:19,  2.39s/it]Layout Predict:  22%|██▏       | 2/9 [00:04<00:16,  2.31s/it]Layout Predict:  33%|███▎      | 3/9 [00:06<00:13,  2.28s/it]Layout Predict:  44%|████▍     | 4/9 [00:09<00:11,  2.28s/it]Layout Predict:  56%|█████▌    | 5/9 [00:11<00:08,  2.25s/it]Layout Predict:  67%|██████▋   | 6/9 [00:13<00:06,  2.23s/it]Layout Predict:  78%|███████▊  | 7/9 [00:15<00:04,  2.21s/it]Layout Predict:  89%|████████▉ | 8/9 [00:17<00:02,  2.21s/it]Layout Predict: 100%|██████████| 9/9 [00:20<00:00,  2.20s/it]Layout Predict: 100%|██████████| 9/9 [00:20<00:00,  2.24s/it]
+MFD Predict:   0%|          | 0/9 [00:00<?, ?it/s]MFD Predict:  11%|█         | 1/9 [00:03<00:31,  3.98s/it]MFD Predict:  22%|██▏       | 2/9 [00:07<00:26,  3.78s/it]MFD Predict:  33%|███▎      | 3/9 [00:11<00:22,  3.72s/it]MFD Predict:  44%|████▍     | 4/9 [00:15<00:18,  3.77s/it]MFD Predict:  56%|█████▌    | 5/9 [00:18<00:14,  3.73s/it]MFD Predict:  67%|██████▋   | 6/9 [00:22<00:11,  3.73s/it]MFD Predict:  78%|███████▊  | 7/9 [00:26<00:07,  3.70s/it]MFD Predict:  89%|████████▉ | 8/9 [00:29<00:03,  3.69s/it]MFD Predict: 100%|██████████| 9/9 [00:33<00:00,  3.67s/it]MFD Predict: 100%|██████████| 9/9 [00:33<00:00,  3.72s/it]
+MFR Predict:   0%|          | 0/113 [00:00<?, ?it/s]MFR Predict:  14%|█▍        | 16/113 [00:07<00:48,  2.01it/s]MFR Predict:  28%|██▊       | 32/113 [00:15<00:38,  2.11it/s]MFR Predict:  42%|████▏     | 48/113 [00:22<00:30,  2.15it/s]MFR Predict:  57%|█████▋    | 64/113 [00:30<00:22,  2.14it/s]MFR Predict:  71%|███████   | 80/113 [00:37<00:15,  2.16it/s]MFR Predict:  85%|████████▍ | 96/113 [00:44<00:07,  2.15it/s]MFR Predict:  99%|█████████▉| 112/113 [00:58<00:00,  1.72it/s]MFR Predict: 100%|██████████| 113/113 [01:00<00:00,  1.57it/s]MFR Predict: 100%|██████████| 113/113 [01:00<00:00,  1.87it/s]
+Table-ocr det:   0%|          | 0/2 [00:00<?, ?it/s]Table-ocr det: 100%|██████████| 2/2 [00:00<00:00, 25.98it/s]
+Table-ocr rec ch:   0%|          | 0/36 [00:00<?, ?it/s]Table-ocr rec ch:  17%|█▋        | 6/36 [00:00<00:02, 13.36it/s]Table-ocr rec ch:  33%|███▎      | 12/36 [00:00<00:01, 13.24it/s]Table-ocr rec ch:  50%|█████     | 18/36 [00:01<00:01, 13.32it/s]Table-ocr rec ch:  67%|██████▋   | 24/36 [00:01<00:00, 13.26it/s]Table-ocr rec ch:  83%|████████▎ | 30/36 [00:02<00:00, 13.29it/s]Table-ocr rec ch: 100%|██████████| 36/36 [00:02<00:00, 13.22it/s]Table-ocr rec ch: 100%|██████████| 36/36 [00:02<00:00, 13.26it/s]
+Table-wireless Predict:   0%|          | 0/2 [00:00<?, ?it/s]Table-wireless Predict: 100%|██████████| 2/2 [00:00<00:00, 19.10it/s]Table-wireless Predict: 100%|██████████| 2/2 [00:00<00:00, 19.08it/s]
+Table-wired Predict:   0%|          | 0/2 [00:00<?, ?it/s]Table-wired Predict:  50%|█████     | 1/2 [00:00<00:00,  4.19it/s]Table-wired Predict: 100%|██████████| 2/2 [00:00<00:00,  5.64it/s]Table-wired Predict: 100%|██████████| 2/2 [00:00<00:00,  5.36it/s]
+OCR-det Predict:   0%|          | 0/9 [00:00<?, ?it/s]OCR-det Predict:  11%|█         | 1/9 [00:01<00:08,  1.02s/it]OCR-det Predict:  22%|██▏       | 2/9 [00:01<00:05,  1.34it/s]OCR-det Predict:  33%|███▎      | 3/9 [00:02<00:04,  1.37it/s]OCR-det Predict:  44%|████▍     | 4/9 [00:02<00:03,  1.50it/s]OCR-det Predict:  56%|█████▌    | 5/9 [00:03<00:02,  1.58it/s]OCR-det Predict:  67%|██████▋   | 6/9 [00:04<00:01,  1.59it/s]OCR-det Predict:  78%|███████▊  | 7/9 [00:04<00:01,  1.53it/s]OCR-det Predict:  89%|████████▉ | 8/9 [00:05<00:00,  1.63it/s]OCR-det Predict: 100%|██████████| 9/9 [00:05<00:00,  2.01it/s]OCR-det Predict: 100%|██████████| 9/9 [00:05<00:00,  1.63it/s]
+Processing pages:   0%|          | 0/9 [00:00<?, ?it/s]Processing pages:  11%|█         | 1/9 [00:01<00:12,  1.58s/it]Processing pages:  22%|██▏       | 2/9 [00:01<00:05,  1.33it/s]Processing pages:  33%|███▎      | 3/9 [00:01<00:03,  1.99it/s]Processing pages:  44%|████▍     | 4/9 [00:02<00:01,  2.63it/s]Processing pages:  56%|█████▌    | 5/9 [00:02<00:01,  3.33it/s]Processing pages:  67%|██████▋   | 6/9 [00:02<00:00,  3.84it/s]Processing pages:  78%|███████▊  | 7/9 [00:02<00:00,  4.18it/s]Processing pages:  89%|████████▉ | 8/9 [00:02<00:00,  4.69it/s]Processing pages: 100%|██████████| 9/9 [00:03<00:00,  4.90it/s]Processing pages: 100%|██████████| 9/9 [00:03<00:00,  2.97it/s]
+2026-11-30 22:43:46.471 | INFO     | mineru.cli.common:_process_output:168 - local output dir is ~/GitHub/crafter-web/var/ptc/tasks/3fc630f3-dc1d-49e6-bcf2-5250d8824d7e/work/mineru/input/auto
+{"event": "preprocessing_complete", "parser": "mineru", "backend": "pipeline", "device": "cpu", "pages": 9, "limitations": "Parser extraction is not a scientific correctness guarantee; independent Crafter figure analysis remains disabled for the single-model web interface."}
+[server] Running Crafter.
+{"event": "crafter_start", "model": "MiniMax-M3.1-Flash", "figure_analysis": false, "debug": true, "pricing": "unknown; upstream zero-rate counters are not a billing estimate"}
+Repository evidence disabled: no --target-codebase-blacklist was supplied
+[1/6] Partitioning paper...
+  [partition] tokens: in=0 (uncached=0, cache_write=0, cache_read=0) out=0 (visible=0, reasoning=0) | responses=0 | cost=$0.000000
+[2/6] Skipping VLM figure analysis (--no-vlm)
+[2.5/6] Analyzing information gaps...
+2026-11-30 22:45:38,127 - llm_client - INFO - TOKEN_USAGE stage=gap model=MiniMax-M3.1-Flash input=9414 output=6439 cost=$0.00000000
+2026-11-30 22:45:53,477 - llm_client - INFO - TOKEN_USAGE stage=gap model=MiniMax-M3.1-Flash input=13200 output=785 cost=$0.00000000
+2026-11-30 22:46:01,128 - llm_client - INFO - TOKEN_USAGE stage=gap model=MiniMax-M3.1-Flash input=13103 output=828 cost=$0.00000000
+2026-11-30 22:46:03,303 - llm_client - INFO - TOKEN_USAGE stage=gap model=MiniMax-M3.1-Flash input=13351 output=896 cost=$0.00000000
+2026-11-30 22:46:03,400 - llm_client - INFO - TOKEN_USAGE stage=gap model=MiniMax-M3.1-Flash input=11981 output=611 cost=$0.00000000
+2026-11-30 22:46:07,255 - llm_client - INFO - TOKEN_USAGE stage=gap model=MiniMax-M3.1-Flash input=13267 output=1613 cost=$0.00000000
+2026-11-30 22:46:14,158 - llm_client - INFO - TOKEN_USAGE stage=gap model=MiniMax-M3.1-Flash input=11764 output=1363 cost=$0.00000000
+2026-11-30 22:46:14,493 - llm_client - INFO - TOKEN_USAGE stage=gap model=MiniMax-M3.1-Flash input=15520 output=709 cost=$0.00000000
+2026-11-30 22:46:16,082 - llm_client - INFO - TOKEN_USAGE stage=gap model=MiniMax-M3.1-Flash input=13115 output=746 cost=$0.00000000
+2026-11-30 22:46:19,585 - llm_client - INFO - TOKEN_USAGE stage=gap model=MiniMax-M3.1-Flash input=7052 output=392 cost=$0.00000000
+2026-11-30 22:46:21,118 - llm_client - INFO - TOKEN_USAGE stage=gap model=MiniMax-M3.1-Flash input=12155 output=684 cost=$0.00000000
+2026-11-30 22:46:23,376 - llm_client - INFO - TOKEN_USAGE stage=gap model=MiniMax-M3.1-Flash input=13287 output=690 cost=$0.00000000
+2026-11-30 22:46:26,052 - llm_client - INFO - TOKEN_USAGE stage=gap model=MiniMax-M3.1-Flash input=11984 output=703 cost=$0.00000000
+  [gap] tokens: in=159,193 (uncached=157,473, cache_write=0, cache_read=1,720) out=16,459 (visible=16,459, reasoning=0) | responses=13 | cost=$0.000000
+[3/6] Planning...
+2026-11-30 22:47:05,585 - llm_client - INFO - TOKEN_USAGE stage=planning model=MiniMax-M3.1-Flash input=8059 output=4208 cost=$0.00000000
+2026-11-30 22:47:57,789 - llm_client - INFO - TOKEN_USAGE stage=planning model=MiniMax-M3.1-Flash input=8030 output=8366 cost=$0.00000000
+2026-11-30 22:48:50,551 - llm_client - INFO - TOKEN_USAGE stage=planning model=MiniMax-M3.1-Flash input=13077 output=6382 cost=$0.00000000
+2026-11-30 22:49:28,771 - llm_client - INFO - TOKEN_USAGE stage=planning model=MiniMax-M3.1-Flash input=12855 output=8192 cost=$0.00000000
+2026-11-30 22:49:28,771 - llm_client - INFO - Output truncated (attempt 1/10), continuing...
+2026-11-30 22:49:39,889 - llm_client - INFO - TOKEN_USAGE stage=planning model=MiniMax-M3.1-Flash input=12467 output=3561 cost=$0.00000000
+2026-11-30 22:49:47,608 - llm_client - INFO - TOKEN_USAGE stage=planning model=MiniMax-M3.1-Flash input=20839 output=3469 cost=$0.00000000
+2026-11-30 22:50:12,234 - llm_client - INFO - TOKEN_USAGE stage=planning model=MiniMax-M3.1-Flash input=13133 output=8192 cost=$0.00000000
+2026-11-30 22:50:12,234 - llm_client - INFO - Output truncated (attempt 1/10), continuing...
+2026-11-30 22:51:04,541 - llm_client - INFO - TOKEN_USAGE stage=planning model=MiniMax-M3.1-Flash input=21248 output=5923 cost=$0.00000000
+2026-11-30 22:51:34,375 - llm_client - INFO - TOKEN_USAGE stage=planning model=MiniMax-M3.1-Flash input=54209 output=5154 cost=$0.00000000
+2026-11-30 22:51:46,858 - llm_client - INFO - TOKEN_USAGE stage=planning model=MiniMax-M3.1-Flash input=54216 output=7925 cost=$0.00000000
+2026-11-30 22:51:59,845 - llm_client - INFO - TOKEN_USAGE stage=planning model=MiniMax-M3.1-Flash input=54205 output=4802 cost=$0.00000000
+2026-11-30 22:52:10,933 - llm_client - INFO - TOKEN_USAGE stage=planning model=MiniMax-M3.1-Flash input=54190 output=3704 cost=$0.00000000
+2026-11-30 22:52:28,444 - llm_client - INFO - TOKEN_USAGE stage=planning model=MiniMax-M3.1-Flash input=55851 output=9897 cost=$0.00000000
+2026-11-30 22:52:29,673 - llm_client - INFO - TOKEN_USAGE stage=planning model=MiniMax-M3.1-Flash input=55256 output=10177 cost=$0.00000000
+2026-11-30 22:52:30,050 - llm_client - INFO - TOKEN_USAGE stage=planning model=MiniMax-M3.1-Flash input=57161 output=8064 cost=$0.00000000
+2026-11-30 22:52:38,478 - llm_client - INFO - TOKEN_USAGE stage=planning model=MiniMax-M3.1-Flash input=54552 output=7596 cost=$0.00000000
+2026-11-30 22:52:41,689 - llm_client - INFO - TOKEN_USAGE stage=planning model=MiniMax-M3.1-Flash input=55559 output=10435 cost=$0.00000000
+2026-11-30 22:53:46,093 - llm_client - INFO - TOKEN_USAGE stage=planning model=MiniMax-M3.1-Flash input=55182 output=16369 cost=$0.00000000
+2026-11-30 22:56:22,343 - llm_client - INFO - TOKEN_USAGE stage=planning model=MiniMax-M3.1-Flash input=86564 output=11761 cost=$0.00000000
+  [planning] tokens: in=746,653 (uncached=719,020, cache_write=0, cache_read=27,633) out=144,177 (visible=144,177, reasoning=0) | responses=19 | cost=$0.000000
+[4/6] Generating code...
+  Pass 1: 56 module files...
+    Generating utils/seed.py...
+2026-11-30 22:57:05,032 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=33692 output=2727 cost=$0.00000000
+    Generating utils/paths.py...
+2026-11-30 22:57:41,023 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=29575 output=3662 cost=$0.00000000
+    Generating utils/distributed.py...
+2026-11-30 22:58:07,391 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=33691 output=3481 cost=$0.00000000
+    Generating data/base.py...
+2026-11-30 22:58:44,981 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=36187 output=4989 cost=$0.00000000
+    Generating data/preprocess.py...
+2026-11-30 22:59:00,760 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=36190 output=3895 cost=$0.00000000
+    Generating data/augmentation.py...
+2026-11-30 22:59:40,995 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=36193 output=4209 cost=$0.00000000
+    Generating data/pca.py...
+2026-11-30 23:01:00,255 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=29563 output=3515 cost=$0.00000000
+    Generating data/mean.py...
+2026-11-30 23:03:00,703 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=29563 output=2682 cost=$0.00000000
+    Generating model/activations.py...
+2026-11-30 23:03:25,045 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=35502 output=1179 cost=$0.00000000
+    Generating model/lrn.py...
+2026-11-30 23:03:37,741 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=35486 output=1172 cost=$0.00000000
+    Generating model/pooling.py...
+2026-11-30 23:03:49,827 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=35489 output=1416 cost=$0.00000000
+    Generating model/dropout.py...
+2026-11-30 23:03:59,760 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=35489 output=1245 cost=$0.00000000
+    Generating training/objective.py...
+2026-11-30 23:04:14,503 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=33397 output=1172 cost=$0.00000000
+    Generating training/optimizer.py...
+2026-11-30 23:04:27,955 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=33397 output=2020 cost=$0.00000000
+    Generating evaluation/metrics.py...
+2026-11-30 23:04:57,719 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=35899 output=4301 cost=$0.00000000
+    Generating evaluation/features.py...
+2026-11-30 23:05:17,791 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=36144 output=4792 cost=$0.00000000
+    Generating baselines/sparse_coding.py...
+2026-11-30 23:06:47,290 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=42587 output=5237 cost=$0.00000000
+    Generating baselines/sift_fisher_vectors.py...
+2026-11-30 23:08:16,892 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=42347 output=7608 cost=$0.00000000
+    Generating baselines/sift_fisher_vectors_ilsvrc2012.py...
+2026-11-30 23:09:24,989 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=42365 output=10013 cost=$0.00000000
+    Generating baselines/prior_fall2009.py...
+2026-11-30 23:10:12,872 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=42350 output=5263 cost=$0.00000000
+    Generating utils/config.py...
+2026-11-30 23:10:35,139 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=44964 output=4826 cost=$0.00000000
+    Generating data/download.py...
+2026-11-30 23:11:26,669 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=32900 output=5261 cost=$0.00000000
+    Generating evaluation/prediction.py...
+2026-11-30 23:11:47,736 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=33770 output=2080 cost=$0.00000000
+    Generating baselines/no_crop_reflection.py...
+2026-11-30 23:12:27,267 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=37408 output=4667 cost=$0.00000000
+    Generating baselines/no_pca_augmentation.py...
+2026-11-30 23:12:44,566 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=37411 output=3929 cost=$0.00000000
+    Generating data/imagenet.py...
+2026-11-30 23:13:19,024 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=51237 output=3586 cost=$0.00000000
+    Generating baselines/standard_tanh.py...
+2026-11-30 23:15:20,908 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=43634 output=7590 cost=$0.00000000
+    Generating baselines/logistic_sigmoid.py...
+2026-11-30 23:15:46,030 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=35663 output=5216 cost=$0.00000000
+    Generating baselines/no_overlapping_pooling.py...
+2026-11-30 23:16:22,791 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=35220 output=4999 cost=$0.00000000
+    Generating baselines/no_dropout.py...
+2026-11-30 23:16:56,688 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=34607 output=4209 cost=$0.00000000
+    Generating evaluation/competition_submission.py...
+2026-11-30 23:17:40,107 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=40263 output=4174 cost=$0.00000000
+    Generating configs/paper.yaml...
+2026-11-30 23:17:57,828 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=34064 output=4332 cost=$0.00000000
+    Generating configs/reproduce.yaml...
+2026-11-30 23:19:09,882 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=34929 output=9879 cost=$0.00000000
+    Generating configs/ablation.yaml...
+2026-11-30 23:19:23,076 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=34064 output=2832 cost=$0.00000000
+    Generating configs/cifar10.yaml...
+2026-11-30 23:19:47,804 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=34184 output=3003 cost=$0.00000000
+    Generating utils/logging.py...
+2026-11-30 23:20:26,638 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=38194 output=3838 cost=$0.00000000
+    Generating utils/checkpoint.py...
+2026-11-30 23:20:56,063 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=38193 output=3657 cost=$0.00000000
+    Generating model/cnn.py...
+2026-11-30 23:21:16,062 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=51566 output=2914 cost=$0.00000000
+    Generating training/scheduler.py...
+2026-11-30 23:21:35,737 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=37899 output=2643 cost=$0.00000000
+    Generating data/cifar10.py...
+2026-11-30 23:22:31,136 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=55082 output=6618 cost=$0.00000000
+    Generating evaluation/ensembles.py...
+2026-11-30 23:23:04,830 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=48663 output=5267 cost=$0.00000000
+    Generating data/ilsvrc.py...
+2026-11-30 23:23:46,118 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=44980 output=3217 cost=$0.00000000
+    Generating data/fall2009.py...
+2026-11-30 23:24:19,067 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=33128 output=3114 cost=$0.00000000
+    Generating data/fall2011.py...
+2026-11-30 23:24:53,440 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=46168 output=2967 cost=$0.00000000
+    Generating model/two_gpu.py...
+2026-11-30 23:25:04,741 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=47621 output=3900 cost=$0.00000000
+    Generating model/single_gpu.py...
+2026-11-30 23:25:22,967 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=44446 output=1265 cost=$0.00000000
+    Generating baselines/no_response_normalization.py...
+2026-11-30 23:25:44,368 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=36602 output=2230 cost=$0.00000000
+    Generating baselines/remove_conv_layer.py...
+2026-11-30 23:26:12,454 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=36602 output=2744 cost=$0.00000000
+    Generating baselines/sixth_convolution.py...
+2026-11-30 23:26:30,986 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=37193 output=5297 cost=$0.00000000
+    Generating baselines/cnn_ensemble.py...
+2026-11-30 23:27:36,680 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=40161 output=8189 cost=$0.00000000
+    Generating data/factory.py...
+2026-11-30 23:28:04,150 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=55019 output=6780 cost=$0.00000000
+    Generating model/factory.py...
+2026-11-30 23:28:34,461 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=47306 output=3815 cost=$0.00000000
+    Generating baselines/single_gpu_cnn.py...
+2026-11-30 23:28:58,218 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=35018 output=4333 cost=$0.00000000
+    Generating training/trainer.py...
+2026-11-30 23:29:55,824 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=48687 output=7127 cost=$0.00000000
+    Generating evaluation/evaluator.py...
+2026-11-30 23:31:13,290 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=51697 output=7406 cost=$0.00000000
+    Generating training/pretrain_finetune.py...
+2026-11-30 23:32:10,234 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=61419 output=6944 cost=$0.00000000
+  Pass 2: 10 orchestrator files...
+    Generating figures/figure4.py...
+2026-11-30 23:32:35,081 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=242724 output=3801 cost=$0.00000000
+    Generating tables/table2.py...
+2026-11-30 23:33:21,000 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=245240 output=2743 cost=$0.00000000
+    Generating figures/figure2.py...
+2026-11-30 23:34:18,184 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=246960 output=5335 cost=$0.00000000
+    Generating figures/figure3.py...
+2026-11-30 23:34:47,226 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=251813 output=2288 cost=$0.00000000
+    Generating figures/figure1.py...
+2026-11-30 23:35:11,187 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=253644 output=2424 cost=$0.00000000
+    Generating tables/table1.py...
+2026-11-30 23:35:43,957 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=255228 output=1843 cost=$0.00000000
+    Generating tables/fall2009_table.py...
+2026-11-30 23:36:16,315 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=256821 output=2996 cost=$0.00000000
+    Generating main.py...
+2026-11-30 23:37:22,264 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=259349 output=5611 cost=$0.00000000
+    Generating training/run_experiments.py...
+2026-11-30 23:37:51,858 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=264589 output=5499 cost=$0.00000000
+    Generating reproduce.sh...
+2026-11-30 23:38:57,600 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=284673 output=2888 cost=$0.00000000
+  [codegen] tokens: in=4,776,109 (uncached=4,768,054, cache_write=0, cache_read=8,055) out=274,854 (visible=274,854, reasoning=0) | responses=66 | cost=$0.000000
+  reproduce.sh ready at ~/GitHub/crafter-web/var/ptc/tasks/3fc630f3-dc1d-49e6-bcf2-5250d8824d7e/work/crafter-run/codebase/reproduce.sh
+2026-11-30 23:38:57,869 - requirements - INFO - requirements.txt: 9 entries (9 added) at ~/GitHub/crafter-web/var/ptc/tasks/3fc630f3-dc1d-49e6-bcf2-5250d8824d7e/work/crafter-run/codebase/requirements.txt
+[5/6] Debug loop (max_iterations=20)...
+2026-11-30 23:38:57,870 - debug_agent - INFO - === Starting debug loop ===
+2026-11-30 23:38:58,364 - debug_agent - INFO - Preflight round 1: 5 static issue(s)
+2026-11-30 23:39:00,777 - llm_client - INFO - TOKEN_USAGE stage=preflight model=MiniMax-M3.1-Flash input=29320 output=175 cost=$0.00000000
+2026-11-30 23:39:00,777 - debug_agent - INFO - LLM response: text=0 chars, tool_calls=2, stop=tool_use
+2026-11-30 23:39:00,777 - debug_agent - INFO - Tool call: read_file({"path": "utils/logging.py"})
+2026-11-30 23:39:00,778 - debug_agent - INFO - Tool call: read_file({"path": "evaluation/prediction.py"})
+2026-11-30 23:39:02,412 - llm_client - INFO - TOKEN_USAGE stage=preflight model=MiniMax-M3.1-Flash input=36595 output=126 cost=$0.00000000
+2026-11-30 23:39:02,412 - debug_agent - INFO - LLM response: text=0 chars, tool_calls=2, stop=tool_use
+2026-11-30 23:39:02,413 - debug_agent - INFO - Tool call: read_file({"path": "data/mean.py"})
+2026-11-30 23:39:02,413 - debug_agent - INFO - Tool call: read_file({"path": "data/pca.py"})
+2026-11-30 23:39:04,462 - llm_client - INFO - TOKEN_USAGE stage=preflight model=MiniMax-M3.1-Flash input=43507 output=226 cost=$0.00000000
+2026-11-30 23:39:04,463 - debug_agent - INFO - LLM response: text=0 chars, tool_calls=2, stop=tool_use
+2026-11-30 23:39:04,463 - debug_agent - INFO - Tool call: search_codebase({"query": "PCAParameters"})
+2026-11-30 23:39:04,470 - debug_agent - INFO - Tool call: search_codebase({"query": "PredictionResult"})
+2026-11-30 23:39:12,448 - llm_client - INFO - TOKEN_USAGE stage=preflight model=MiniMax-M3.1-Flash input=44149 output=255 cost=$0.00000000
+2026-11-30 23:39:12,448 - debug_agent - INFO - LLM response: text=0 chars, tool_calls=1, stop=tool_use
+2026-11-30 23:39:12,448 - debug_agent - INFO - Tool call: read_file({"path": "data/augmentation.py"})
+2026-11-30 23:39:29,861 - llm_client - INFO - TOKEN_USAGE stage=preflight model=MiniMax-M3.1-Flash input=49024 output=2500 cost=$0.00000000
+2026-11-30 23:39:29,862 - debug_agent - INFO - LLM response: text=0 chars, tool_calls=1, stop=tool_use
+2026-11-30 23:39:29,862 - debug_agent - INFO - Tool call: submit_fix({"root_cause": "The four consumer modules import helper names (`log_metrics`, `PatchMode`, `PredictionResult`, `load_channel_mean`, `load_pca_stats`) that were never implemented in their defining modu)
+2026-11-30 23:39:29,868 - debug_agent - INFO - Replaced lines 351-357 with 55 lines (raw)
+2026-11-30 23:39:29,871 - debug_agent - INFO - Replaced lines 21-30 with 11 lines (raw)
+2026-11-30 23:39:29,883 - debug_agent - INFO - Applied 2 edit(s) to utils/logging.py
+2026-11-30 23:39:29,884 - debug_agent - INFO - Fix submitted (applied=True): The four consumer modules import helper names (`log_metrics`, `PatchMode`, `PredictionResult`, `load_channel_mean`, `load_pca_stats`) that were never implemented in their defining modules (`utils/logg
+2026-11-30 23:39:30,196 - debug_agent - INFO - Preflight round 2: 4 static issue(s)
+2026-11-30 23:39:32,481 - llm_client - INFO - TOKEN_USAGE stage=preflight model=MiniMax-M3.1-Flash input=21289 output=138 cost=$0.00000000
+2026-11-30 23:39:32,481 - debug_agent - INFO - LLM response: text=0 chars, tool_calls=3, stop=tool_use
+2026-11-30 23:39:32,481 - debug_agent - INFO - Tool call: read_file({"path": "evaluation/prediction.py"})
+2026-11-30 23:39:32,482 - debug_agent - INFO - Tool call: read_file({"path": "data/mean.py"})
+2026-11-30 23:39:32,484 - debug_agent - INFO - Tool call: read_file({"path": "data/pca.py"})
+2026-11-30 23:39:35,963 - llm_client - INFO - TOKEN_USAGE stage=preflight model=MiniMax-M3.1-Flash input=30626 output=363 cost=$0.00000000
+2026-11-30 23:39:35,964 - debug_agent - INFO - LLM response: text=0 chars, tool_calls=2, stop=tool_use
+2026-11-30 23:39:35,964 - debug_agent - INFO - Tool call: search_codebase({"query": "class PCAParameters"})
+2026-11-30 23:39:35,973 - debug_agent - INFO - Tool call: read_file({"path": "data/augmentation.py"})
+2026-11-30 23:39:42,438 - llm_client - INFO - TOKEN_USAGE stage=preflight model=MiniMax-M3.1-Flash input=35627 output=1269 cost=$0.00000000
+2026-11-30 23:39:42,438 - debug_agent - INFO - LLM response: text=0 chars, tool_calls=1, stop=tool_use
+2026-11-30 23:39:42,438 - debug_agent - INFO - Tool call: submit_fix({"root_cause": "The public helpers consumed across modules were never defined in their owning modules: evaluation/prediction.py lacked PatchMode and PredictionResult (only evaluator.py had a local fal)
+2026-11-30 23:39:42,441 - debug_agent - INFO - Replaced lines 12-22 with 74 lines (raw)
+2026-11-30 23:39:42,449 - debug_agent - INFO - Applied 1 edit(s) to evaluation/prediction.py
+2026-11-30 23:39:42,450 - debug_agent - INFO - Fix submitted (applied=True): The public helpers consumed across modules were never defined in their owning modules: evaluation/prediction.py lacked PatchMode and PredictionResult (only evaluator.py had a local fallback), data/mea
+2026-11-30 23:39:42,452 - debug_agent - INFO - --- Debug iteration 1 ---
+2026-11-30 23:39:42,454 - debug_agent - INFO - Running: ~/miniconda3/envs/ptc/bin/python ~/GitHub/crafter-web/var/ptc/tasks/3fc630f3-dc1d-49e6-bcf2-5250d8824d7e/work/crafter-run/codebase/main.py (timeout=120s)
+2026-11-30 23:39:43,588 - debug_agent - INFO - Code run result: success=False score=(0, 0)
+2026-11-30 23:39:43,619 - debug_agent - ERROR - ERROR:
+Traceback (most recent call last):
+  File "~/GitHub/crafter-web/var/ptc/tasks/3fc630f3-dc1d-49e6-bcf2-5250d8824d7e/work/crafter-run/codebase/main.py", line 16, in <module>
+    from data.factory import build_dataloader
+  File "~/GitHub/crafter-web/var/ptc/tasks/3fc630f3-dc1d-49e6-bcf2-5250d8824d7e/work/crafter-run/codebase/data/factory.py", line 32, in <module>
+    from data.mean import load_channel_mean
+ImportError: cannot import name 'load_channel_mean' from 'data.mean' (~/GitHub/crafter-web/var/ptc/tasks/3fc630f3-dc1d-49e6-bcf2-5250d8824d7e/work/crafter-run/codebase/data/mean.py)
+
+2026-11-30 23:39:45,733 - llm_client - INFO - TOKEN_USAGE stage=debug model=MiniMax-M3.1-Flash input=19582 output=44 cost=$0.00000000
+2026-11-30 23:39:45,733 - debug_agent - INFO - LLM response: text=0 chars, tool_calls=1, stop=tool_use
+2026-11-30 23:39:45,733 - debug_agent - INFO - Tool call: read_file({"path": "data/mean.py"})
+2026-11-30 23:39:48,085 - llm_client - INFO - TOKEN_USAGE stage=debug model=MiniMax-M3.1-Flash input=22558 output=99 cost=$0.00000000
+2026-11-30 23:39:48,086 - debug_agent - INFO - LLM response: text=0 chars, tool_calls=1, stop=tool_use
+2026-11-30 23:39:48,086 - debug_agent - INFO - Tool call: search_codebase({"query": "load_channel_mean"})
+2026-11-30 23:39:55,971 - llm_client - INFO - TOKEN_USAGE stage=debug model=MiniMax-M3.1-Flash input=22710 output=108 cost=$0.00000000
+2026-11-30 23:39:55,971 - debug_agent - INFO - LLM response: text=0 chars, tool_calls=1, stop=tool_use
+2026-11-30 23:39:55,971 - debug_agent - INFO - Tool call: search_codebase({"query": "load_pca_stats"})
+2026-11-30 23:39:56,638 - llm_client - INFO - TOKEN_USAGE stage=debug model=MiniMax-M3.1-Flash input=22863 output=30 cost=$0.00000000
+2026-11-30 23:39:56,639 - debug_agent - INFO - LLM response: text=0 chars, tool_calls=1, stop=tool_use
+2026-11-30 23:39:56,639 - debug_agent - INFO - Tool call: read_file({"path": "data/pca.py"})
+2026-11-30 23:39:58,426 - llm_client - INFO - TOKEN_USAGE stage=debug model=MiniMax-M3.1-Flash input=26756 output=153 cost=$0.00000000
+2026-11-30 23:39:58,426 - debug_agent - INFO - LLM response: text=0 chars, tool_calls=1, stop=tool_use
+2026-11-30 23:39:58,426 - debug_agent - INFO - Tool call: search_codebase({"query": "class PCAParameters"})
+2026-11-30 23:39:59,962 - llm_client - INFO - TOKEN_USAGE stage=debug model=MiniMax-M3.1-Flash input=26957 output=150 cost=$0.00000000
+2026-11-30 23:39:59,963 - debug_agent - INFO - LLM response: text=0 chars, tool_calls=1, stop=tool_use
+2026-11-30 23:39:59,963 - debug_agent - INFO - Tool call: read_file({"path": "data/augmentation.py"})
+2026-11-30 23:40:07,086 - llm_client - INFO - TOKEN_USAGE stage=debug model=MiniMax-M3.1-Flash input=31727 output=1172 cost=$0.00000000
+2026-11-30 23:40:07,087 - debug_agent - INFO - LLM response: text=0 chars, tool_calls=1, stop=tool_use
+2026-11-30 23:40:07,087 - debug_agent - INFO - Tool call: submit_fix({"root_cause": "data/factory.py imports `load_channel_mean` from data.mean and `load_pca_stats` from data.pca, but neither module defines those public loaders (data.mean only had `load_mean_cache`, da)
+2026-11-30 23:40:07,090 - debug_agent - INFO - Replaced lines 195-196 with 55 lines (raw)
+2026-11-30 23:40:07,099 - debug_agent - INFO - Applied 1 edit(s) to data/mean.py
+2026-11-30 23:40:07,101 - debug_agent - INFO - Fix submitted (applied=True): data/factory.py imports `load_channel_mean` from data.mean and `load_pca_stats` from data.pca, but neither module defines those public loaders (data.mean only had `load_mean_cache`, data.pca only had 
+2026-11-30 23:40:07,104 - debug_agent - INFO - --- Debug iteration 2 ---
+2026-11-30 23:40:07,106 - debug_agent - INFO - Running: ~/miniconda3/envs/ptc/bin/python ~/GitHub/crafter-web/var/ptc/tasks/3fc630f3-dc1d-49e6-bcf2-5250d8824d7e/work/crafter-run/codebase/main.py (timeout=120s)
+2026-11-30 23:40:08,005 - debug_agent - INFO - Code run result: success=False score=(0, 0)
+2026-11-30 23:40:08,005 - debug_agent - ERROR - ERROR:
+Traceback (most recent call last):
+  File "~/GitHub/crafter-web/var/ptc/tasks/3fc630f3-dc1d-49e6-bcf2-5250d8824d7e/work/crafter-run/codebase/main.py", line 16, in <module>
+    from data.factory import build_dataloader
+  File "~/GitHub/crafter-web/var/ptc/tasks/3fc630f3-dc1d-49e6-bcf2-5250d8824d7e/work/crafter-run/codebase/data/factory.py", line 33, in <module>
+    from data.pca import load_pca_stats
+ImportError: cannot import name 'load_pca_stats' from 'data.pca' (~/GitHub/crafter-web/var/ptc/tasks/3fc630f3-dc1d-49e6-bcf2-5250d8824d7e/work/crafter-run/codebase/data/pca.py)
+
+2026-11-30 23:40:09,742 - llm_client - INFO - TOKEN_USAGE stage=debug model=MiniMax-M3.1-Flash input=19863 output=53 cost=$0.00000000
+2026-11-30 23:40:09,743 - debug_agent - INFO - LLM response: text=0 chars, tool_calls=2, stop=tool_use
+2026-11-30 23:40:09,743 - debug_agent - INFO - Tool call: read_file({"path": "data/pca.py"})
+2026-11-30 23:40:09,744 - debug_agent - INFO - Tool call: read_file({"path": "data/mean.py"})
+2026-11-30 23:40:11,125 - llm_client - INFO - TOKEN_USAGE stage=debug model=MiniMax-M3.1-Flash input=27272 output=65 cost=$0.00000000
+2026-11-30 23:40:11,126 - debug_agent - INFO - LLM response: text=0 chars, tool_calls=1, stop=tool_use
+2026-11-30 23:40:11,126 - debug_agent - INFO - Tool call: search_codebase({"query": "class PCAParameters"})
+2026-11-30 23:40:12,252 - llm_client - INFO - TOKEN_USAGE stage=debug model=MiniMax-M3.1-Flash input=27364 output=40 cost=$0.00000000
+2026-11-30 23:40:12,252 - debug_agent - INFO - LLM response: text=0 chars, tool_calls=1, stop=tool_use
+2026-11-30 23:40:12,252 - debug_agent - INFO - Tool call: read_file({"path": "data/augmentation.py", "limit": 120})
+2026-11-30 23:40:14,709 - llm_client - INFO - TOKEN_USAGE stage=debug model=MiniMax-M3.1-Flash input=32003 output=328 cost=$0.00000000
+2026-11-30 23:40:14,709 - debug_agent - INFO - LLM response: text=0 chars, tool_calls=1, stop=tool_use
+2026-11-30 23:40:14,709 - debug_agent - INFO - Tool call: edit({"path": "data/pca.py", "new_code": "def load_pca_stats(path: Path | str):\n    \"\"\"Load cached PCA statistics as augmentation-ready parameters.\n\n    The cached archive is read through :func:`load)
+2026-11-30 23:40:19,173 - llm_client - INFO - TOKEN_USAGE stage=debug model=MiniMax-M3.1-Flash input=32350 output=503 cost=$0.00000000
+2026-11-30 23:40:19,173 - debug_agent - INFO - LLM response: text=0 chars, tool_calls=1, stop=tool_use
+2026-11-30 23:40:19,173 - debug_agent - INFO - Tool call: submit_fix({"root_cause": "data/pca.py never defined the public `load_pca_stats` loader that data/factory.py imports at line 33, so importing data.factory fails at import time.", "evidence": "data/factory.py:33 )
+2026-11-30 23:40:19,177 - debug_agent - INFO - Replaced lines 275-276 with 20 lines (raw)
+2026-11-30 23:40:19,188 - debug_agent - INFO - Applied 1 edit(s) to data/pca.py
+2026-11-30 23:40:19,190 - debug_agent - INFO - Fix submitted (applied=True): data/pca.py never defined the public `load_pca_stats` loader that data/factory.py imports at line 33, so importing data.factory fails at import time.
+2026-11-30 23:40:19,193 - debug_agent - INFO - --- Debug iteration 3 ---
+2026-11-30 23:40:19,196 - debug_agent - INFO - Running: ~/miniconda3/envs/ptc/bin/python ~/GitHub/crafter-web/var/ptc/tasks/3fc630f3-dc1d-49e6-bcf2-5250d8824d7e/work/crafter-run/codebase/main.py (timeout=120s)
+2026-11-30 23:40:20,594 - debug_agent - INFO - Code run result: success=False score=(0, 0)
+2026-11-30 23:40:20,594 - debug_agent - ERROR - ERROR:
+Traceback (most recent call last):
+  File "~/GitHub/crafter-web/var/ptc/tasks/3fc630f3-dc1d-49e6-bcf2-5250d8824d7e/work/crafter-run/codebase/main.py", line 22, in <module>
+    from figures.figure4 import generate_figure4
+  File "~/GitHub/crafter-web/var/ptc/tasks/3fc630f3-dc1d-49e6-bcf2-5250d8824d7e/work/crafter-run/codebase/figures/figure4.py", line 20, in <module>
+    from evaluation.features import FeatureExtractor, retrieve_neighbors
+  File "~/GitHub/crafter-web/var/ptc/tasks/3fc630f3-dc1d-49e6-bcf2-5250d8824d7e/work/crafter-run/codebase/evaluation/features.py", line 8, in <module>
+    import faiss
+ModuleNotFoundError: No module named 'faiss'
+
+2026-11-30 23:40:20,596 - debug_agent - INFO - Auto-installing: faiss (for module 'faiss')
+2026-11-30 23:40:21,283 - debug_agent - WARNING - pip install faiss failed: ERROR: Could not find a version that satisfies the requirement faiss (from versions: none)
+ERROR: No matching distribution found for faiss
+
+2026-11-30 23:40:25,078 - llm_client - INFO - TOKEN_USAGE stage=debug model=MiniMax-M3.1-Flash input=21046 output=96 cost=$0.00000000
+2026-11-30 23:40:25,078 - debug_agent - INFO - LLM response: text=0 chars, tool_calls=2, stop=tool_use
+2026-11-30 23:40:25,078 - debug_agent - INFO - Tool call: search_codebase({"query": "faiss"})
+2026-11-30 23:40:25,086 - debug_agent - INFO - Tool call: read_file({"path": "evaluation/features.py"})
+2026-11-30 23:40:41,132 - llm_client - INFO - TOKEN_USAGE stage=debug model=MiniMax-M3.1-Flash input=27242 output=1882 cost=$0.00000000
+2026-11-30 23:40:41,132 - debug_agent - INFO - LLM response: text=0 chars, tool_calls=1, stop=tool_use
+2026-11-30 23:40:41,132 - debug_agent - INFO - Tool call: submit_fix({"root_cause": "evaluation/features.py imports `faiss` unconditionally at module import time, but faiss is not installed in this environment (pip install faiss failed). Since the module is imported by)
+2026-11-30 23:40:41,140 - debug_agent - WARNING - Lines 223-226: both raw and re-indented failed to compile, applying raw
+2026-11-30 23:40:41,145 - debug_agent - WARNING - Lines 193-196: both raw and re-indented failed to compile, applying raw
+2026-11-30 23:40:41,151 - debug_agent - WARNING - Lines 125-125: both raw and re-indented failed to compile, applying raw
+2026-11-30 23:40:41,157 - debug_agent - WARNING - Lines 8-8: both raw and re-indented failed to compile, applying raw
+2026-11-30 23:40:41,160 - debug_agent - WARNING - Edits to evaluation/features.py produced invalid Python — skipping
+2026-11-30 23:40:41,160 - debug_agent - INFO - Fix submitted (applied=False): evaluation/features.py imports `faiss` unconditionally at module import time, but faiss is not installed in this environment (pip install faiss failed). Since the module is imported by figures/figure4
+2026-11-30 23:40:41,162 - debug_agent - WARNING - Fix rejected (1/2): ["Edits to evaluation/features.py produce invalid Python: line 291: unmatched ')' ():). Line numbers refer to the ORIGINAL file (562 lines)."]
+2026-11-30 23:40:56,591 - llm_client - INFO - TOKEN_USAGE stage=debug model=MiniMax-M3.1-Flash input=29209 output=2061 cost=$0.00000000
+2026-11-30 23:40:56,592 - debug_agent - INFO - LLM response: text=0 chars, tool_calls=1, stop=tool_use
+2026-11-30 23:40:56,592 - debug_agent - INFO - Tool call: submit_fix({"analysis": "Make the FAISS dependency optional: import faiss in a try/except and provide an exact NumPy fallback index (minimal IndexFlatL2 stand-in with reset/add/search returning squared distances)
+2026-11-30 23:40:56,598 - debug_agent - INFO - Replaced lines 156-160 with 5 lines (raw)
+2026-11-30 23:40:56,602 - debug_agent - INFO - Replaced lines 134-138 with 5 lines (raw)
+2026-11-30 23:40:56,607 - debug_agent - INFO - Replaced lines 125-125 with 59 lines (raw)
+2026-11-30 23:40:56,611 - debug_agent - INFO - Replaced lines 8-8 with 4 lines (raw)
+2026-11-30 23:40:56,620 - debug_agent - INFO - Applied 4 edit(s) to evaluation/features.py
+2026-11-30 23:40:56,622 - debug_agent - INFO - Fix submitted (applied=True): evaluation/features.py imports `faiss` unconditionally at module import time, and faiss is not installed in this environment (pip install faiss failed), so importing figures/figure4.py (and thus main.
+2026-11-30 23:40:56,624 - debug_agent - INFO - --- Debug iteration 4 ---
+2026-11-30 23:40:56,626 - debug_agent - INFO - Running: ~/miniconda3/envs/ptc/bin/python ~/GitHub/crafter-web/var/ptc/tasks/3fc630f3-dc1d-49e6-bcf2-5250d8824d7e/work/crafter-run/codebase/main.py (timeout=120s)
+2026-11-30 23:40:57,909 - debug_agent - INFO - Code run result: success=False score=(0, 0)
+2026-11-30 23:40:57,909 - debug_agent - ERROR - ERROR:
+Traceback (most recent call last):
+  File "~/GitHub/crafter-web/var/ptc/tasks/3fc630f3-dc1d-49e6-bcf2-5250d8824d7e/work/crafter-run/codebase/main.py", line 24, in <module>
+    from tables.fall2009_table import generate_fall2009_table
+  File "~/GitHub/crafter-web/var/ptc/tasks/3fc630f3-dc1d-49e6-bcf2-5250d8824d7e/work/crafter-run/codebase/tables/fall2009_table.py", line 21, in <module>
+    from baselines.prior_fall2009 import run_prior_fall2009_evaluation
+  File "~/GitHub/crafter-web/var/ptc/tasks/3fc630f3-dc1d-49e6-bcf2-5250d8824d7e/work/crafter-run/codebase/baselines/prior_fall2009.py", line 37, in <module>
+    from sklearn.linear_model import SGDClassifier
+ModuleNotFoundError: No module named 'sklearn'
+
+2026-11-30 23:40:57,911 - debug_agent - INFO - Auto-installing: scikit-learn (for module 'sklearn')
+2026-11-30 23:41:05,187 - debug_agent - INFO - Installed and verified: scikit-learn
+2026-11-30 23:41:11,954 - llm_client - INFO - TOKEN_USAGE stage=debug model=MiniMax-M3.1-Flash input=21740 output=808 cost=$0.00000000
+2026-11-30 23:41:11,954 - debug_agent - INFO - LLM response: text=0 chars, tool_calls=2, stop=tool_use
+2026-11-30 23:41:11,954 - debug_agent - INFO - Tool call: search_codebase({"query": "sklearn"})
+2026-11-30 23:41:11,963 - debug_agent - INFO - Tool call: search_codebase({"query": "scipy"})
+2026-11-30 23:41:14,778 - llm_client - INFO - TOKEN_USAGE stage=debug model=MiniMax-M3.1-Flash input=22874 output=202 cost=$0.00000000
+2026-11-30 23:41:14,779 - debug_agent - INFO - LLM response: text=0 chars, tool_calls=1, stop=tool_use
+2026-11-30 23:41:14,779 - debug_agent - INFO - Tool call: search_codebase({"query": "^from baselines|^import baselines|from baselines"})
+2026-11-30 23:41:15,535 - llm_client - INFO - TOKEN_USAGE stage=debug model=MiniMax-M3.1-Flash input=23094 output=31 cost=$0.00000000
+2026-11-30 23:41:15,536 - debug_agent - INFO - LLM response: text=0 chars, tool_calls=1, stop=tool_use
+2026-11-30 23:41:15,536 - debug_agent - INFO - Tool call: search_codebase({"query": "baselines."})
+2026-11-30 23:41:19,736 - llm_client - INFO - TOKEN_USAGE stage=debug model=MiniMax-M3.1-Flash input=23391 output=663 cost=$0.00000000
+2026-11-30 23:41:19,737 - debug_agent - INFO - LLM response: text=0 chars, tool_calls=2, stop=tool_use
+2026-11-30 23:41:19,737 - debug_agent - INFO - Tool call: read_file({"path": "baselines/sparse_coding.py"})
+2026-11-30 23:41:19,738 - debug_agent - INFO - Tool call: read_file({"path": "baselines/sift_fisher_vectors.py"})
+2026-11-30 23:42:25,125 - llm_client - INFO - TOKEN_USAGE stage=debug model=MiniMax-M3.1-Flash input=38891 output=14112 cost=$0.00000000
+2026-11-30 23:42:25,125 - debug_agent - INFO - LLM response: text=0 chars, tool_calls=1, stop=tool_use
+2026-11-30 23:42:25,125 - debug_agent - INFO - Tool call: submit_fix({"root_cause": "`baselines/prior_fall2009.py` (and the other baseline modules) import scikit-learn unconditionally at module import time, but scikit-learn is not installed in this environment, so impo)
+2026-11-30 23:42:25,132 - debug_agent - INFO - Replaced lines 545-546 with 2 lines (raw)
+2026-11-30 23:42:25,136 - debug_agent - INFO - Replaced lines 538-539 with 5 lines (raw)
+2026-11-30 23:42:25,139 - debug_agent - INFO - Replaced lines 374-392 with 22 lines (raw)
+2026-11-30 23:42:25,142 - debug_agent - INFO - Replaced lines 35-39 with 4 lines (raw)
+2026-11-30 23:42:25,152 - debug_agent - INFO - Applied 4 edit(s) to baselines/prior_fall2009.py
+2026-11-30 23:42:25,154 - debug_agent - INFO - Fix submitted (applied=True): `baselines/prior_fall2009.py` (and the other baseline modules) import scikit-learn unconditionally at module import time, but scikit-learn is not installed in this environment, so importing `main.py` 
+2026-11-30 23:42:25,157 - debug_agent - INFO - Creating missing file: utils/sklearn_compat.py
+2026-11-30 23:42:40,636 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=108087 output=2529 cost=$0.00000000
+2026-11-30 23:42:40,651 - debug_agent - INFO - --- Debug iteration 5 ---
+2026-11-30 23:42:40,654 - debug_agent - INFO - Running: ~/miniconda3/envs/ptc/bin/python ~/GitHub/crafter-web/var/ptc/tasks/3fc630f3-dc1d-49e6-bcf2-5250d8824d7e/work/crafter-run/codebase/main.py (timeout=120s)
+2026-11-30 23:42:46,289 - debug_agent - INFO - Code run result: success=False score=(0, 0)
+2026-11-30 23:42:46,289 - debug_agent - ERROR - ERROR:
+Traceback (most recent call last):
+  File "~/GitHub/crafter-web/var/ptc/tasks/3fc630f3-dc1d-49e6-bcf2-5250d8824d7e/work/crafter-run/codebase/main.py", line 24, in <module>
+    from tables.fall2009_table import generate_fall2009_table
+  File "~/GitHub/crafter-web/var/ptc/tasks/3fc630f3-dc1d-49e6-bcf2-5250d8824d7e/work/crafter-run/codebase/tables/fall2009_table.py", line 21, in <module>
+    from baselines.prior_fall2009 import run_prior_fall2009_evaluation
+  File "~/GitHub/crafter-web/var/ptc/tasks/3fc630f3-dc1d-49e6-bcf2-5250d8824d7e/work/crafter-run/codebase/baselines/prior_fall2009.py", line 38, in <module>
+    from utils.sklearn_compat import LabelEncoder, SGDClassifier, top_k_accuracy_score
+ImportError: cannot import name 'LabelEncoder' from 'utils.sklearn_compat' (~/GitHub/crafter-web/var/ptc/tasks/3fc630f3-dc1d-49e6-bcf2-5250d8824d7e/work/crafter-run/codebase/utils/sklearn_compat.py)
+
+2026-11-30 23:42:55,836 - llm_client - INFO - TOKEN_USAGE stage=debug model=MiniMax-M3.1-Flash input=22152 output=47 cost=$0.00000000
+2026-11-30 23:42:55,836 - debug_agent - INFO - LLM response: text=0 chars, tool_calls=1, stop=tool_use
+2026-11-30 23:42:55,836 - debug_agent - INFO - Tool call: read_file({"path": "utils/sklearn_compat.py"})
+2026-11-30 23:43:16,681 - llm_client - INFO - TOKEN_USAGE stage=debug model=MiniMax-M3.1-Flash input=25082 output=1112 cost=$0.00000000
+2026-11-30 23:43:16,682 - debug_agent - INFO - LLM response: text=0 chars, tool_calls=2, stop=tool_use
+2026-11-30 23:43:16,682 - debug_agent - INFO - Tool call: search_codebase({"query": "top_k_accuracy_score"})
+2026-11-30 23:43:16,689 - debug_agent - INFO - Tool call: search_codebase({"query": "sklearn_compat import"})
+2026-11-30 23:43:23,235 - llm_client - INFO - TOKEN_USAGE stage=debug model=MiniMax-M3.1-Flash input=26303 output=480 cost=$0.00000000
+2026-11-30 23:43:23,235 - debug_agent - INFO - LLM response: text=0 chars, tool_calls=1, stop=tool_use
+2026-11-30 23:43:23,236 - debug_agent - INFO - Tool call: search_codebase({"query": "sklearn"})
+2026-11-30 23:43:31,979 - llm_client - INFO - TOKEN_USAGE stage=debug model=MiniMax-M3.1-Flash input=27359 output=814 cost=$0.00000000
+2026-11-30 23:43:31,979 - debug_agent - INFO - LLM response: text=0 chars, tool_calls=2, stop=tool_use
+2026-11-30 23:43:31,979 - debug_agent - INFO - Tool call: search_codebase({"query": "class SGDClassifier"})
+2026-11-30 23:43:31,986 - debug_agent - INFO - Tool call: search_codebase({"query": "class LabelEncoder"})
+2026-11-30 23:44:52,224 - llm_client - INFO - TOKEN_USAGE stage=debug model=MiniMax-M3.1-Flash input=28221 output=9589 cost=$0.00000000
+2026-11-30 23:44:52,225 - debug_agent - INFO - LLM response: text=0 chars, tool_calls=1, stop=tool_use
+2026-11-30 23:44:52,225 - debug_agent - INFO - Tool call: submit_fix({"root_cause": "baselines/prior_fall2009.py (and the other baseline modules) import scikit-learn symbols, but scikit-learn is not installed/cannot be installed in this environment; the compat layer ut)
+2026-11-30 23:44:52,241 - debug_agent - INFO - Full rewrite: utils/sklearn_compat.py (34045 chars)
+2026-11-30 23:44:52,248 - debug_agent - INFO - Replaced lines 24-27 with 7 lines (raw)
+2026-11-30 23:44:52,254 - debug_agent - INFO - Applied 1 edit(s) to baselines/sparse_coding.py
+2026-11-30 23:44:52,258 - debug_agent - INFO - Replaced lines 34-37 with 6 lines (raw)
+2026-11-30 23:44:52,266 - debug_agent - INFO - Applied 1 edit(s) to baselines/sift_fisher_vectors.py
+2026-11-30 23:44:52,271 - debug_agent - INFO - Replaced lines 30-31 with 1 lines (raw)
+2026-11-30 23:44:52,279 - debug_agent - INFO - Applied 1 edit(s) to baselines/sift_fisher_vectors_ilsvrc2012.py
+2026-11-30 23:44:52,281 - debug_agent - INFO - Fix submitted (applied=True): baselines/prior_fall2009.py (and the other baseline modules) import scikit-learn symbols, but scikit-learn is not installed/cannot be installed in this environment; the compat layer utils/sklearn_comp
+2026-11-30 23:44:52,284 - debug_agent - INFO - --- Debug iteration 6 ---
+2026-11-30 23:44:52,286 - debug_agent - INFO - Running: ~/miniconda3/envs/ptc/bin/python ~/GitHub/crafter-web/var/ptc/tasks/3fc630f3-dc1d-49e6-bcf2-5250d8824d7e/work/crafter-run/codebase/main.py (timeout=120s)
+2026-11-30 23:44:54,623 - debug_agent - INFO - Code run result: success=False score=(1, 0)
+2026-11-30 23:44:54,655 - debug_agent - ERROR - ERROR:
+usage: main.py [-h] --config CONFIG --exp EXP [--output-dir OUTPUT_DIR]
+               [--seed SEED] [--resume] [--device DEVICE] [--dry-run]
+               [--dataset DATASET] [--model MODEL] [--variants VARIANTS]
+               [--seeds SEEDS] [--activations ACTIVATIONS]
+               [--remove-layers REMOVE_LAYERS] [--lr-search LR_SEARCH]
+               [--split SPLIT] [--test-split TEST_SPLIT]
+               [--checkpoint CHECKPOINT]
+main.py: error: the following arguments are required: --config, --exp
+
+2026-11-30 23:44:56,647 - llm_client - INFO - TOKEN_USAGE stage=debug model=MiniMax-M3.1-Flash input=11979 output=152 cost=$0.00000000
+2026-11-30 23:44:56,647 - debug_agent - INFO - LLM response: text=0 chars, tool_calls=2, stop=tool_use
+2026-11-30 23:44:56,647 - debug_agent - INFO - Tool call: read_file({"path": "reproduce.sh"})
+2026-11-30 23:44:56,648 - debug_agent - INFO - Tool call: read_file({"path": "utils/config.py"})
+2026-11-30 23:44:58,470 - llm_client - INFO - TOKEN_USAGE stage=debug model=MiniMax-M3.1-Flash input=20262 output=181 cost=$0.00000000
+2026-11-30 23:44:58,471 - debug_agent - INFO - LLM response: text=0 chars, tool_calls=1, stop=tool_use
+2026-11-30 23:44:58,471 - debug_agent - INFO - Tool call: search_codebase({"query": "experiment:"})
+2026-11-30 23:44:59,809 - llm_client - INFO - TOKEN_USAGE stage=debug model=MiniMax-M3.1-Flash input=20970 output=126 cost=$0.00000000
+2026-11-30 23:44:59,810 - debug_agent - INFO - LLM response: text=0 chars, tool_calls=2, stop=tool_use
+2026-11-30 23:44:59,810 - debug_agent - INFO - Tool call: search_codebase({"query": "name: \"ilsvrc2010_main\""})
+2026-11-30 23:44:59,818 - debug_agent - INFO - Tool call: read_file({"path": "configs/reproduce.yaml"})
+2026-11-30 23:45:13,321 - llm_client - INFO - TOKEN_USAGE stage=debug model=MiniMax-M3.1-Flash input=32632 output=1577 cost=$0.00000000
+2026-11-30 23:45:13,321 - debug_agent - INFO - LLM response: text=0 chars, tool_calls=1, stop=tool_use
+2026-11-30 23:45:13,321 - debug_agent - INFO - Tool call: submit_fix({"root_cause": "main.py's argparse parser declares --config and --exp as `required=True`, so invoking the entry point without those flags (e.g. `python main.py`) aborts with a usage error before any e)
+2026-11-30 23:45:13,337 - debug_agent - WARNING - Lines 626-669: both raw and re-indented failed to compile, applying raw
+2026-11-30 23:45:13,350 - debug_agent - WARNING - Lines 54-65: both raw and re-indented failed to compile, applying raw
+2026-11-30 23:45:13,354 - debug_agent - WARNING - Edits to main.py produced invalid Python — skipping
+2026-11-30 23:45:13,354 - debug_agent - INFO - Fix submitted (applied=False): main.py's argparse parser declares --config and --exp as `required=True`, so invoking the entry point without those flags (e.g. `python main.py`) aborts with a usage error before any experiment can be
+2026-11-30 23:45:13,356 - debug_agent - WARNING - Fix rejected (1/2): ['Edits to main.py produce invalid Python: line 699: expected \'except\' or \'finally\' block (if __name__ == "__main__":). Line numbers refer to the ORIGINAL file (673 lines).']
+2026-11-30 23:45:23,356 - llm_client - INFO - TOKEN_USAGE stage=debug model=MiniMax-M3.1-Flash input=34328 output=1874 cost=$0.00000000
+2026-11-30 23:45:23,356 - debug_agent - INFO - LLM response: text=0 chars, tool_calls=1, stop=tool_use
+2026-11-30 23:45:23,357 - debug_agent - INFO - Tool call: submit_fix({"root_cause": "main.py's argparse parser declares --config and --exp as `required=True`, so invoking the entry point without those flags aborts with a usage error before any configuration can be reso)
+2026-11-30 23:45:23,367 - debug_agent - INFO - Replaced lines 655-656 with 1 lines (raw)
+2026-11-30 23:45:23,371 - debug_agent - INFO - Replaced lines 626-636 with 64 lines (raw)
+2026-11-30 23:45:23,375 - debug_agent - INFO - Replaced lines 54-65 with 18 lines (raw)
+2026-11-30 23:45:23,380 - debug_agent - INFO - Replaced lines 33-33 with 1 lines (raw)
+2026-11-30 23:45:23,387 - debug_agent - INFO - Applied 4 edit(s) to main.py
+2026-11-30 23:45:23,389 - debug_agent - INFO - Fix submitted (applied=True): main.py's argparse parser declares --config and --exp as `required=True`, so invoking the entry point without those flags aborts with a usage error before any configuration can be resolved; the CLI pr
+2026-11-30 23:45:23,392 - debug_agent - INFO - --- Debug iteration 7 ---
+2026-11-30 23:45:23,394 - debug_agent - INFO - Running: ~/miniconda3/envs/ptc/bin/python ~/GitHub/crafter-web/var/ptc/tasks/3fc630f3-dc1d-49e6-bcf2-5250d8824d7e/work/crafter-run/codebase/main.py (timeout=120s)
+2026-11-30 23:45:25,891 - debug_agent - INFO - Code run result: success=True score=(2, 916)
+2026-11-30 23:45:25,891 - debug_agent - INFO - SUCCESS after 7 iterations
+  [debug] tokens: in=768,780 (uncached=189,977, cache_write=0, cache_read=578,803) out=38,552 (visible=38,552, reasoning=0) | responses=30 | cost=$0.000000
+Debug complete: {'success': True, 'iterations': 7, 'verified': True}
+
+============================================================
+  CURRENT PROCESS TOTAL: tokens in=6,848,959 out=481,623 | responses=137 | cost=$0.000000
+  Per stage: {
+    "gap": {
+        "input_tokens": 159193,
+        "uncached_input_tokens": 157473,
+        "output_tokens": 16459,
+        "visible_output_tokens": 16459,
+        "reasoning_output_tokens": 0,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 1720,
+        "calls": 13,
+        "estimated_cost_usd": 0.0,
+        "cost_breakdown_usd": {
+            "uncached_input": 0.0,
+            "output": 0.0,
+            "cache_creation_5m": 0.0,
+            "cache_creation_1h": 0.0,
+            "cache_read": 0.0
+        }
+    },
+    "planning": {
+        "input_tokens": 746653,
+        "uncached_input_tokens": 719020,
+        "output_tokens": 144177,
+        "visible_output_tokens": 144177,
+        "reasoning_output_tokens": 0,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 27633,
+        "calls": 19,
+        "estimated_cost_usd": 0.0,
+        "cost_breakdown_usd": {
+            "uncached_input": 0.0,
+            "output": 0.0,
+            "cache_creation_5m": 0.0,
+            "cache_creation_1h": 0.0,
+            "cache_read": 0.0
+        }
+    },
+    "codegen": {
+        "input_tokens": 4884196,
+        "uncached_input_tokens": 4876141,
+        "output_tokens": 277383,
+        "visible_output_tokens": 277383,
+        "reasoning_output_tokens": 0,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 8055,
+        "calls": 67,
+        "estimated_cost_usd": 0.0,
+        "cost_breakdown_usd": {
+            "uncached_input": 0.0,
+            "output": 0.0,
+            "cache_creation_5m": 0.0,
+            "cache_creation_1h": 0.0,
+            "cache_read": 0.0
+        }
+    },
+    "preflight": {
+        "input_tokens": 290137,
+        "uncached_input_tokens": 84668,
+        "output_tokens": 5052,
+        "visible_output_tokens": 5052,
+        "reasoning_output_tokens": 0,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 205469,
+        "calls": 8,
+        "estimated_cost_usd": 0.0,
+        "cost_breakdown_usd": {
+            "uncached_input": 0.0,
+            "output": 0.0,
+            "cache_creation_5m": 0.0,
+            "cache_creation_1h": 0.0,
+            "cache_read": 0.0
+        }
+    },
+    "debug": {
+        "input_tokens": 768780,
+        "uncached_input_tokens": 189977,
+        "output_tokens": 38552,
+        "visible_output_tokens": 38552,
+        "reasoning_output_tokens": 0,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 578803,
+        "calls": 30,
+        "estimated_cost_usd": 0.0,
+        "cost_breakdown_usd": {
+            "uncached_input": 0.0,
+            "output": 0.0,
+            "cache_creation_5m": 0.0,
+            "cache_creation_1h": 0.0,
+            "cache_read": 0.0
+        }
+    }
+}
+============================================================
+Token accounting: 137 responses, in=6,848,959, out=481,623, estimated cost=$0.000000
+  Ledger: ~/GitHub/crafter-web/var/ptc/tasks/3fc630f3-dc1d-49e6-bcf2-5250d8824d7e/work/crafter-run/token_usage.jsonl
+  Summary: ~/GitHub/crafter-web/var/ptc/tasks/3fc630f3-dc1d-49e6-bcf2-5250d8824d7e/work/crafter-run/token_usage_summary.json
+{"event": "crafter_complete", "generated_file_count": 66, "pricing": "unknown"}
+[server] Completed: expected output files verified.

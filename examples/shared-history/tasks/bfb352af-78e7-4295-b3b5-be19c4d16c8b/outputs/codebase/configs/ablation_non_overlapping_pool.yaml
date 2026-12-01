@@ -1,0 +1,114 @@
+## configs/ablation_non_overlapping_pool.yaml
+name: ablation_non_overlapping_pool
+output_dir: results
+seed: 0
+deterministic: false
+distributed: false
+
+model:
+  name: alexnet
+  num_classes: 1000
+  activation: relu
+  conv1_width: 96
+  conv2_width: 256
+  conv3_width: 384
+  conv4_width: 384
+  conv5_width: 256
+  fc_width: 4096
+  conv_padding_2to5: 2
+  partition: two_gpu
+
+  lrn:
+    enabled: true
+    k: 2.0
+    n: 5
+    alpha: 0.0001
+    beta: 0.75
+    apply_after:
+      - conv1
+      - conv2
+
+  pooling:
+    kernel_size: 2
+    stride: 2
+    padding: 0
+    overlapping: false
+    apply_after:
+      - conv1
+      - conv2
+      - conv5
+
+  dropout:
+    enabled: true
+    fc1: 0.5
+    fc2: 0.5
+    inference_scale: 0.5
+
+  init:
+    weight_mean: 0.0
+    weight_std: 0.01
+    distribution: normal
+    num_classes_bias_init: 0.0
+    bias_values:
+      conv1: 0.0
+      conv2: 1.0
+      conv3: 0.0
+      conv4: 1.0
+      conv5: 1.0
+      fc1: 1.0
+      fc2: 1.0
+      fc3: 0.0
+
+data:
+  dataset: ilsvrc2010
+  root: data/ilsvrc-2010
+  num_classes: 1000
+  centered_size: 256
+  crop_size: 224
+  mean_file: artifacts/ilsvrc2010_mean.npz
+  pca_file: artifacts/ilsvrc2010_pca.npz
+  random_crop: true
+  random_horizontal_flip: true
+  pca_augmentation: true
+  pca_alpha_std: 0.1
+  num_workers: 8
+  prefetch_factor: 2
+  persistent_workers: true
+  split_seed: 0
+  split_ratio: 0.5
+
+optim:
+  optimizer: sgd
+  batch_size: 128
+  learning_rate: 0.01
+  momentum: 0.9
+  weight_decay: 0.0005
+  nesterov: false
+  grad_clip: null
+  amp: false
+  epochs: 90
+
+scheduler:
+  name: manual_divide_by_10
+  initial_lr: 0.01
+  factor: 0.1
+  max_reductions: 3
+  monitor: val_top1_error
+  mode: min
+  patience: 5
+  validation_interval_steps: 5000
+  min_lr: 0.00001
+
+eval:
+  patch_count: 5
+  use_reflections: true
+  protocol: ten_patch
+  topk:
+    - 1
+    - 5
+  save_predictions: true
+
+notes: >-
+  A4 ablation of AlexNet pooling. Replaces the canonical overlapping
+  max-pooling windows (kernel size 3, stride 2) with non-overlapping
+  2-by-2 max-pooling windows and stride 2 after conv1, conv2, and conv5.

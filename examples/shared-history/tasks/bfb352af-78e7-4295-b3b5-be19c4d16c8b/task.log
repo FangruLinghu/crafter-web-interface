@@ -1,0 +1,123 @@
+[server] Parsing paper.
+{"event": "preprocessing", "parser": "mineru", "backend": "pipeline", "device": "cpu"}
+Matplotlib is building the font cache; this may take a moment.
+objc[5069]: Class AVFFrameReceiver is implemented in both ~/miniconda3/envs/ptc/lib/python3.10/site-packages/cv2/.dylibs/libavdevice.61.3.100.dylib (0x11aa583a8) and ~/miniconda3/envs/ptc/lib/python3.10/site-packages/av/.dylibs/libavdevice.62.1.100.dylib (0x12fb243a8). One of the two will be used. Which one is undefined.
+objc[5069]: Class AVFAudioReceiver is implemented in both ~/miniconda3/envs/ptc/lib/python3.10/site-packages/cv2/.dylibs/libavdevice.61.3.100.dylib (0x11aa583f8) and ~/miniconda3/envs/ptc/lib/python3.10/site-packages/av/.dylibs/libavdevice.62.1.100.dylib (0x12fb243f8). One of the two will be used. Which one is undefined.
+Creating new Ultralytics Settings v0.0.6 file ✅ 
+View Ultralytics Settings with 'yolo settings' or at '~/GitHub/crafter-web/var/ptc/tasks/bfb352af-78e7-4295-b3b5-be19c4d16c8b/work/cache/ultralytics/Ultralytics/settings.json'
+Update Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/quickstart/#ultralytics-settings.
+2026-11-29 22:30:59.065 | INFO     | mineru.backend.pipeline.pipeline_analyze:doc_analyze:129 - Batch 1/1: 9 pages/9 pages
+2026-11-29 22:30:59.067 | INFO     | mineru.backend.pipeline.pipeline_analyze:batch_image_analyze:189 - GPU Memory: 1 GB, Batch Ratio: 1. 
+2026-11-29 22:30:59.067 | INFO     | mineru.backend.pipeline.model_init:__init__:209 - DocAnalysis init, this may take some times......
+2026-11-29 22:31:02.485 | INFO     | mineru.backend.pipeline.model_init:__init__:271 - DocAnalysis init done!
+2026-11-29 22:31:02.485 | INFO     | mineru.backend.pipeline.pipeline_analyze:custom_model_init:65 - model init cost: 3.4176390171051025
+Layout Predict:   0%|          | 0/9 [00:00<?, ?it/s]Layout Predict:  11%|█         | 1/9 [00:02<00:18,  2.36s/it]Layout Predict:  22%|██▏       | 2/9 [00:04<00:16,  2.30s/it]Layout Predict:  33%|███▎      | 3/9 [00:07<00:14,  2.41s/it]Layout Predict:  44%|████▍     | 4/9 [00:09<00:11,  2.35s/it]Layout Predict:  56%|█████▌    | 5/9 [00:11<00:09,  2.29s/it]Layout Predict:  67%|██████▋   | 6/9 [00:13<00:06,  2.25s/it]Layout Predict:  78%|███████▊  | 7/9 [00:15<00:04,  2.23s/it]Layout Predict:  89%|████████▉ | 8/9 [00:18<00:02,  2.22s/it]Layout Predict: 100%|██████████| 9/9 [00:20<00:00,  2.23s/it]Layout Predict: 100%|██████████| 9/9 [00:20<00:00,  2.27s/it]
+MFD Predict:   0%|          | 0/9 [00:00<?, ?it/s]MFD Predict:  11%|█         | 1/9 [00:04<00:32,  4.06s/it]MFD Predict:  22%|██▏       | 2/9 [00:07<00:27,  3.93s/it]MFD Predict:  33%|███▎      | 3/9 [00:11<00:22,  3.77s/it]MFD Predict:  44%|████▍     | 4/9 [00:15<00:18,  3.70s/it]MFD Predict:  56%|█████▌    | 5/9 [00:18<00:14,  3.67s/it]MFD Predict:  67%|██████▋   | 6/9 [00:22<00:10,  3.63s/it]MFD Predict:  78%|███████▊  | 7/9 [00:25<00:07,  3.62s/it]MFD Predict:  89%|████████▉ | 8/9 [00:29<00:03,  3.61s/it]MFD Predict: 100%|██████████| 9/9 [00:32<00:00,  3.60s/it]MFD Predict: 100%|██████████| 9/9 [00:32<00:00,  3.67s/it]
+MFR Predict:   0%|          | 0/113 [00:00<?, ?it/s]MFR Predict:  14%|█▍        | 16/113 [00:07<00:47,  2.05it/s]MFR Predict:  28%|██▊       | 32/113 [00:14<00:37,  2.16it/s]MFR Predict:  42%|████▏     | 48/113 [00:22<00:29,  2.19it/s]MFR Predict:  57%|█████▋    | 64/113 [00:29<00:22,  2.18it/s]MFR Predict:  71%|███████   | 80/113 [00:36<00:15,  2.20it/s]MFR Predict:  85%|████████▍ | 96/113 [00:44<00:07,  2.18it/s]MFR Predict:  99%|█████████▉| 112/113 [00:56<00:00,  1.76it/s]MFR Predict: 100%|██████████| 113/113 [00:59<00:00,  1.61it/s]MFR Predict: 100%|██████████| 113/113 [00:59<00:00,  1.91it/s]
+Table-ocr det:   0%|          | 0/2 [00:00<?, ?it/s]Table-ocr det: 100%|██████████| 2/2 [00:00<00:00, 26.67it/s]
+Table-ocr rec ch:   0%|          | 0/36 [00:00<?, ?it/s]Table-ocr rec ch:  17%|█▋        | 6/36 [00:00<00:02, 13.53it/s]Table-ocr rec ch:  33%|███▎      | 12/36 [00:00<00:01, 13.62it/s]Table-ocr rec ch:  50%|█████     | 18/36 [00:01<00:01, 13.48it/s]Table-ocr rec ch:  67%|██████▋   | 24/36 [00:01<00:00, 13.70it/s]Table-ocr rec ch:  83%|████████▎ | 30/36 [00:02<00:00, 13.83it/s]Table-ocr rec ch: 100%|██████████| 36/36 [00:02<00:00, 13.75it/s]Table-ocr rec ch: 100%|██████████| 36/36 [00:02<00:00, 13.70it/s]
+Table-wireless Predict:   0%|          | 0/2 [00:00<?, ?it/s]Table-wireless Predict: 100%|██████████| 2/2 [00:00<00:00, 20.59it/s]
+Table-wired Predict:   0%|          | 0/2 [00:00<?, ?it/s]Table-wired Predict:  50%|█████     | 1/2 [00:00<00:00,  4.90it/s]Table-wired Predict: 100%|██████████| 2/2 [00:00<00:00,  6.11it/s]Table-wired Predict: 100%|██████████| 2/2 [00:00<00:00,  5.89it/s]
+OCR-det Predict:   0%|          | 0/9 [00:00<?, ?it/s]OCR-det Predict:  11%|█         | 1/9 [00:01<00:08,  1.00s/it]OCR-det Predict:  22%|██▏       | 2/9 [00:01<00:05,  1.34it/s]OCR-det Predict:  33%|███▎      | 3/9 [00:02<00:04,  1.43it/s]OCR-det Predict:  44%|████▍     | 4/9 [00:02<00:03,  1.55it/s]OCR-det Predict:  56%|█████▌    | 5/9 [00:03<00:02,  1.62it/s]OCR-det Predict:  67%|██████▋   | 6/9 [00:03<00:01,  1.62it/s]OCR-det Predict:  78%|███████▊  | 7/9 [00:04<00:01,  1.56it/s]OCR-det Predict:  89%|████████▉ | 8/9 [00:05<00:00,  1.67it/s]OCR-det Predict: 100%|██████████| 9/9 [00:05<00:00,  2.06it/s]OCR-det Predict: 100%|██████████| 9/9 [00:05<00:00,  1.67it/s]
+Processing pages:   0%|          | 0/9 [00:00<?, ?it/s]Processing pages:  11%|█         | 1/9 [00:01<00:13,  1.63s/it]Processing pages:  22%|██▏       | 2/9 [00:01<00:05,  1.29it/s]Processing pages:  33%|███▎      | 3/9 [00:02<00:03,  1.95it/s]Processing pages:  44%|████▍     | 4/9 [00:02<00:01,  2.60it/s]Processing pages:  56%|█████▌    | 5/9 [00:02<00:01,  3.30it/s]Processing pages:  67%|██████▋   | 6/9 [00:02<00:00,  3.84it/s]Processing pages:  78%|███████▊  | 7/9 [00:02<00:00,  4.20it/s]Processing pages:  89%|████████▉ | 8/9 [00:02<00:00,  4.69it/s]Processing pages: 100%|██████████| 9/9 [00:03<00:00,  4.92it/s]Processing pages: 100%|██████████| 9/9 [00:03<00:00,  2.94it/s]
+2026-11-29 22:33:07.953 | INFO     | mineru.cli.common:_process_output:168 - local output dir is ~/GitHub/crafter-web/var/ptc/tasks/bfb352af-78e7-4295-b3b5-be19c4d16c8b/work/mineru/input/auto
+{"event": "preprocessing_complete", "parser": "mineru", "backend": "pipeline", "device": "cpu", "pages": 9, "limitations": "Parser extraction is not a scientific correctness guarantee; independent Crafter figure analysis remains disabled for the single-model web interface."}
+[server] Running Crafter.
+{"event": "crafter_start", "model": "MiniMax-M3.1-Flash", "figure_analysis": false, "debug": true, "pricing": "unknown; upstream zero-rate counters are not a billing estimate"}
+Repository evidence disabled: no --target-codebase-blacklist was supplied
+[1/6] Partitioning paper...
+  [partition] tokens: in=0 (uncached=0, cache_write=0, cache_read=0) out=0 (visible=0, reasoning=0) | responses=0 | cost=$0.000000
+[2/6] Skipping VLM figure analysis (--no-vlm)
+[2.5/6] Analyzing information gaps...
+2026-11-29 22:34:17,206 - llm_client - INFO - TOKEN_USAGE stage=gap model=MiniMax-M3.1-Flash input=9427 output=5612 cost=$0.00000000
+2026-11-29 22:34:19,427 - s2_client - WARNING - S2 API rate limited (429)
+2026-11-29 22:34:26,429 - s2_client - WARNING - S2 API rate limited (429)
+2026-11-29 22:34:40,880 - llm_client - INFO - TOKEN_USAGE stage=gap model=MiniMax-M3.1-Flash input=13176 output=604 cost=$0.00000000
+2026-11-29 22:34:45,206 - llm_client - INFO - TOKEN_USAGE stage=gap model=MiniMax-M3.1-Flash input=13156 output=947 cost=$0.00000000
+2026-11-29 22:34:47,896 - llm_client - INFO - TOKEN_USAGE stage=gap model=MiniMax-M3.1-Flash input=16375 output=1076 cost=$0.00000000
+2026-11-29 22:34:51,282 - llm_client - INFO - TOKEN_USAGE stage=gap model=MiniMax-M3.1-Flash input=13102 output=1012 cost=$0.00000000
+2026-11-29 22:34:58,029 - llm_client - INFO - TOKEN_USAGE stage=gap model=MiniMax-M3.1-Flash input=10661 output=660 cost=$0.00000000
+2026-11-29 22:35:14,643 - llm_client - INFO - TOKEN_USAGE stage=gap model=MiniMax-M3.1-Flash input=18122 output=1013 cost=$0.00000000
+2026-11-29 22:35:16,344 - llm_client - INFO - TOKEN_USAGE stage=gap model=MiniMax-M3.1-Flash input=7347 output=801 cost=$0.00000000
+2026-11-29 22:35:17,905 - llm_client - INFO - TOKEN_USAGE stage=gap model=MiniMax-M3.1-Flash input=13468 output=1731 cost=$0.00000000
+2026-11-29 22:35:22,406 - llm_client - INFO - TOKEN_USAGE stage=gap model=MiniMax-M3.1-Flash input=13289 output=757 cost=$0.00000000
+2026-11-29 22:35:23,861 - llm_client - INFO - TOKEN_USAGE stage=gap model=MiniMax-M3.1-Flash input=13192 output=978 cost=$0.00000000
+2026-11-29 22:35:35,140 - llm_client - INFO - TOKEN_USAGE stage=gap model=MiniMax-M3.1-Flash input=8218 output=866 cost=$0.00000000
+  [gap] tokens: in=149,533 (uncached=138,976, cache_write=0, cache_read=10,557) out=16,057 (visible=16,057, reasoning=0) | responses=12 | cost=$0.000000
+[3/6] Planning...
+2026-11-29 22:36:01,020 - llm_client - INFO - TOKEN_USAGE stage=planning model=MiniMax-M3.1-Flash input=8059 output=3679 cost=$0.00000000
+2026-11-29 22:37:07,997 - llm_client - INFO - TOKEN_USAGE stage=planning model=MiniMax-M3.1-Flash input=8030 output=6942 cost=$0.00000000
+2026-11-29 22:41:47,624 - llm_client - INFO - TOKEN_USAGE stage=planning model=MiniMax-M3.1-Flash input=11164 output=6422 cost=$0.00000000
+2026-11-29 22:42:24,227 - llm_client - INFO - TOKEN_USAGE stage=planning model=MiniMax-M3.1-Flash input=10611 output=3828 cost=$0.00000000
+2026-11-29 22:42:59,146 - llm_client - INFO - TOKEN_USAGE stage=planning model=MiniMax-M3.1-Flash input=11048 output=8192 cost=$0.00000000
+2026-11-29 22:42:59,146 - llm_client - INFO - Output truncated (attempt 1/10), continuing...
+2026-11-29 22:43:05,289 - llm_client - INFO - TOKEN_USAGE stage=planning model=MiniMax-M3.1-Flash input=11290 output=8192 cost=$0.00000000
+2026-11-29 22:43:05,289 - llm_client - INFO - Output truncated (attempt 1/10), continuing...
+2026-11-29 22:43:56,869 - llm_client - INFO - TOKEN_USAGE stage=planning model=MiniMax-M3.1-Flash input=19229 output=4746 cost=$0.00000000
+2026-11-29 22:43:59,257 - llm_client - INFO - TOKEN_USAGE stage=planning model=MiniMax-M3.1-Flash input=19161 output=5802 cost=$0.00000000
+2026-11-29 22:44:38,418 - llm_client - INFO - TOKEN_USAGE stage=planning model=MiniMax-M3.1-Flash input=53930 output=7278 cost=$0.00000000
+2026-11-29 22:44:45,458 - llm_client - INFO - TOKEN_USAGE stage=planning model=MiniMax-M3.1-Flash input=54159 output=8195 cost=$0.00000000
+2026-11-29 22:44:48,846 - llm_client - INFO - TOKEN_USAGE stage=planning model=MiniMax-M3.1-Flash input=54867 output=10006 cost=$0.00000000
+2026-11-29 22:45:03,565 - llm_client - INFO - TOKEN_USAGE stage=planning model=MiniMax-M3.1-Flash input=57133 output=8295 cost=$0.00000000
+2026-11-29 22:45:15,420 - llm_client - INFO - TOKEN_USAGE stage=planning model=MiniMax-M3.1-Flash input=54877 output=9359 cost=$0.00000000
+2026-11-29 22:45:29,574 - llm_client - INFO - TOKEN_USAGE stage=planning model=MiniMax-M3.1-Flash input=55692 output=16384 cost=$0.00000000
+2026-11-29 22:45:29,574 - llm_client - INFO - Output truncated (attempt 1/10), continuing...
+2026-11-29 22:45:37,564 - llm_client - INFO - TOKEN_USAGE stage=planning model=MiniMax-M3.1-Flash input=55371 output=7346 cost=$0.00000000
+2026-11-29 22:45:51,590 - llm_client - INFO - TOKEN_USAGE stage=planning model=MiniMax-M3.1-Flash input=71825 output=2903 cost=$0.00000000
+2026-11-29 22:46:15,350 - llm_client - INFO - TOKEN_USAGE stage=planning model=MiniMax-M3.1-Flash input=53802 output=9913 cost=$0.00000000
+2026-11-29 22:46:23,327 - llm_client - INFO - TOKEN_USAGE stage=planning model=MiniMax-M3.1-Flash input=53780 output=5157 cost=$0.00000000
+2026-11-29 22:47:40,448 - llm_client - INFO - TOKEN_USAGE stage=planning model=MiniMax-M3.1-Flash input=87025 output=9838 cost=$0.00000000
+  [planning] tokens: in=751,053 (uncached=682,441, cache_write=0, cache_read=68,612) out=142,477 (visible=142,477, reasoning=0) | responses=19 | cost=$0.000000
+[4/6] Generating code...
+  Pass 1: 57 module files...
+    Generating requirements.txt...
+2026-11-29 22:47:57,771 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=29081 output=172 cost=$0.00000000
+    Generating utils/config.py...
+2026-11-29 22:48:23,864 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=33158 output=6966 cost=$0.00000000
+    Generating utils/seed.py...
+2026-11-29 22:48:48,545 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=33161 output=1427 cost=$0.00000000
+    Generating utils/logging.py...
+2026-11-29 22:49:14,043 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=33161 output=5285 cost=$0.00000000
+    Generating utils/distributed.py...
+2026-11-29 22:49:37,683 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=33161 output=3268 cost=$0.00000000
+    Generating model/relu.py...
+2026-11-29 22:49:58,564 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=33654 output=1047 cost=$0.00000000
+    Generating model/lrn.py...
+2026-11-29 22:50:26,446 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=33990 output=1187 cost=$0.00000000
+    Generating model/initialization.py...
+2026-11-29 22:51:01,856 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=34027 output=2446 cost=$0.00000000
+    Generating data/base.py...
+2026-11-29 22:51:48,788 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=31333 output=3979 cost=$0.00000000
+    Generating data/pca.py...
+2026-11-29 22:52:09,971 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=31336 output=5029 cost=$0.00000000
+    Generating training/objective.py...
+2026-11-29 22:52:24,889 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=31196 output=1888 cost=$0.00000000
+    Generating training/sgd.py...
+2026-11-29 22:52:50,008 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=31196 output=3298 cost=$0.00000000
+    Generating training/scheduler.py...
+2026-11-29 22:53:06,602 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=31196 output=2759 cost=$0.00000000
+    Generating evaluation/metrics.py...
+2026-11-29 22:56:00,728 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=33332 output=5760 cost=$0.00000000
+    Generating configs/alexnet_ilsvrc2010.yaml...
+2026-11-29 22:56:10,635 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=35835 output=1205 cost=$0.00000000
+    Generating configs/alexnet_ilsvrc2012.yaml...
+2026-11-29 22:56:24,908 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=36484 output=1276 cost=$0.00000000
+    Generating configs/ablation_no_lrn.yaml...
+2026-11-29 22:56:37,707 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=35956 output=1303 cost=$0.00000000
+    Generating configs/ablation_non_overlapping_pool.yaml...
+2026-11-29 22:57:02,892 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=35827 output=900 cost=$0.00000000
+    Generating configs/ablation_no_translation.yaml...
+2026-11-29 22:57:16,119 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=35823 output=1030 cost=$0.00000000
+    Generating configs/ablation_no_pca.yaml...
+2026-11-29 22:57:23,516 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=36002 output=1117 cost=$0.00000000
+    Generating configs/ablation_no_dropout.yaml...
+2026-11-29 22:57:31,972 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=35823 output=1222 cost=$0.00000000
+    Generating configs/ablation_shallow.yaml...
+2026-11-29 22:57:45,648 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=35820 output=1112 cost=$0.00000000
+    Generating configs/cifar_relu_speed.yaml...
+2026-11-29 22:58:15,853 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=35956 output=1326 cost=$0.00000000
+    Generating configs/imagenet_fall2009.yaml...
+2026-11-29 22:58:21,967 - llm_client - INFO - TOKEN_USAGE stage=codegen model=MiniMax-M3.1-Flash input=36698 output=1191 cost=$0.00000000
+    Generating configs/imagenet_fall2011_pretrain.yaml...
+
+[server] Failed: Processing command exited with signal SIGTERM.

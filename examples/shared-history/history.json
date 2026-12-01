@@ -1,0 +1,61 @@
+{
+  "format": "crafter-history-v1",
+  "includesPdfs": false,
+  "logMaxBytes": 60189,
+  "tasks": [
+    {
+      "id": "3fc630f3-dc1d-49e6-bcf2-5250d8824d7e",
+      "paperName": "AlexNet.pdf",
+      "pdfBytes": 1418820,
+      "mode": "remote",
+      "baseUrl": "https://api.minimax.io/v1",
+      "model": "MiniMax-M3.1-Flash",
+      "localModelId": null,
+      "status": "Completed",
+      "createdAt": "2026-12-01T03:41:17.450Z",
+      "startedAt": "2026-12-01T03:41:17.463Z",
+      "finishedAt": "2026-12-01T04:45:26.175Z",
+      "error": null,
+      "waitReason": null,
+      "rerunOf": "bfb352af-78e7-4295-b3b5-be19c4d16c8b",
+      "withdrawn": false,
+      "failedStage": null
+    },
+    {
+      "id": "bfb352af-78e7-4295-b3b5-be19c4d16c8b",
+      "paperName": "AlexNet.pdf",
+      "pdfBytes": 1418820,
+      "mode": "remote",
+      "baseUrl": "https://api.minimax.io/v1",
+      "model": "MiniMax-M3.1-Flash",
+      "localModelId": null,
+      "status": "Failed",
+      "createdAt": "2026-11-30T03:30:44.542Z",
+      "startedAt": "2026-11-30T03:30:44.558Z",
+      "finishedAt": "2026-11-30T03:58:38.254Z",
+      "error": "Processing command exited with signal SIGTERM.",
+      "waitReason": null,
+      "rerunOf": "366eeba2-2c49-4edc-bfac-e93c31aab0f7",
+      "withdrawn": false,
+      "failedStage": "Running Crafter"
+    },
+    {
+      "id": "366eeba2-2c49-4edc-bfac-e93c31aab0f7",
+      "paperName": "AlexNet.pdf",
+      "pdfBytes": 1418820,
+      "mode": "remote",
+      "baseUrl": "https://api.minimax.io/v1",
+      "model": "MiniMax-M3.1-Flash",
+      "localModelId": null,
+      "status": "Failed",
+      "createdAt": "2026-11-30T03:24:15.165Z",
+      "startedAt": "2026-11-30T03:24:15.179Z",
+      "finishedAt": "2026-11-30T03:26:44.200Z",
+      "error": "'ascii' codec can't encode characters in position 7-10: ordinal not in range(128)",
+      "waitReason": null,
+      "rerunOf": "216bed75-dad9-42e5-897b-5446343e4d77",
+      "withdrawn": false,
+      "failedStage": "Running Crafter"
+    }
+  ]
+}
