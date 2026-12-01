@@ -1,143 +1,116 @@
 # Crafter Web Interface
 
-A browser interface for submitting research papers to Crafter, following execution, and retrieving results. The application uses vanilla HTML/CSS/JavaScript, a Node.js server, and SQLite. It runs one task at a time on a single host.
+Upload a research paper as a PDF, follow Crafter as it generates a codebase, and download the results. **Already have a website address from your team?** Open it in your browser, wait for **Connected** in the upper right, then follow [Submit a paper](#submit-a-paper). The `127.0.0.1` links below open services running on your own machine.
 
-## Features
+| I want to… | Start here |
+| --- | --- |
+| View shared task history | [Open the optional history viewer](#optional-shared-task-history) |
+| Try the upload and download workflow with a sample PDF | [Run the demo](#run-the-demo) |
+| Generate code from a paper on my own machine | [Set up real paper processing](#set-up-real-paper-processing) |
 
-- Upload one PDF per task, up to 75 MB.
-- Select an OpenAI-compatible remote API or an administrator-configured vLLM model.
-- Follow queued, parsing, running, completed, and failed tasks with retained logs.
-- Reopen shared history, view original PDFs, preview text, and download files or streamed ZIP archives.
-- Create independent reruns, withdraw queued tasks, and delete finished tasks after confirmation.
-- Enforce configurable runtime, storage, disk-space, and log limits.
-- Keep submitted API keys in memory while tasks are queued or running; redact logs and check published outputs.
+## Get the project
 
-There are no accounts or task ownership boundaries. All visitors share task history and permitted deletion actions. Use a restricted course or laboratory environment.
-
-## Setup
-
-Requirements: macOS or Linux and conda. The web application requires Node.js 22.13 or later and has no third-party npm dependencies.
-
-Run these commands from the repository root:
+On macOS or Linux, open a terminal in the directory where you keep your projects. With Git installed, run both commands below. Run the remaining commands from inside the cloned repository.
 
 ```sh
-conda env create -f environment.yml
-conda run -n crafter-web npm test
-conda run -n crafter-web npm start
+git clone --branch feature/history-snapshots https://github.com/FangruLinghu/crafter-web-interface.git
+cd crafter-web-interface
 ```
 
-Open [http://127.0.0.1:3000](http://127.0.0.1:3000). Without an integration configuration, the interface and history are available, but task submission is rejected with a setup explanation.
-
-## Configure Crafter
-
-Prepare the existing Crafter/PTC repository, its dependencies, and the actual MinerU runtime and model assets in a separate conda environment. MinerU is the only paper preprocessor. There is no alternate parser fallback. Reproducible engine/MinerU installation and model-asset provisioning still require deployment validation.
-
-1. Copy `config/ptc.example.json` to `config/server.json`.
-2. Set `ptc.repo`, `ptc.condaEnv`, and `ptc.condaExecutable` for the deployment.
-3. Set `parser: "mineru"` and provision the MinerU model assets and supported hardware/service configuration.
-4. Run the integration check and start the application:
+Check that Node.js and npm are available in this terminal.
 
 ```sh
-conda run -n crafter-web npm run check:ptc
-conda run -n crafter-web npm start
+node --version
+npm --version
 ```
 
-The check verifies the configured repository's entry point and importable dependencies without calling a model. Passing it does not establish that MinerU assets, hardware, or the complete engine are operational. Supply a base URL, model name, and API key in the remote-mode form. Configure `localModels` on the server to enable an actual team-managed vLLM endpoint; none is included by default. Store service credentials in environment variables referenced by `apiKeyEnv`, never in configuration files.
+The first command should print `v22.13.0` or later and the second should print a version number. If you need Node.js, install it with npm, reopen the terminal in the cloned directory and repeat these checks. [Node.js downloads](https://nodejs.org/en/download)
 
-For a host without a GPU, set `ptc.mineruDevice` to `cpu` and configure a shared Pipeline model directory. See [CPU-only preprocessing](docs/CRAFTER_INTEGRATION.md#cpu-only-preprocessing).
-
-See [Crafter integration](docs/CRAFTER_INTEGRATION.md) for adapter behavior, generic command integration, and deployment checks.
+If you use Conda, you can get Node.js and npm by running `conda env create -f environment.yml` and then `conda activate crafter-web`. Once the version checks pass, you can start the site directly.
 
 ## Optional shared task history
 
-This branch includes three AlexNet runs in `examples/shared-history`, one completed and two failed. From the repository root, run `npm run history:open -- examples/shared-history` and open `http://127.0.0.1:3001` to see their logs and published files. The snapshot omits the original PDFs and abbreviates local home directories in the logs as `~`.
-
-On the `feature/history-snapshots` branch, export from a running Crafter Web instance and share the resulting directory. Teammates on the same branch can open it in a separate read-only viewer with Node.js 22.13 or later. The usual `npm start` continues to load local history.
+Complete [Get the project](#get-the-project) once. This branch includes three AlexNet tasks in `examples/shared-history`. One completed with 82 output files. Two failed, with 24 and 0 files respectively. All three have logs. From the repository root, start the read-only viewer.
 
 ```sh
-# On the machine with the task history
+npm run history:open -- examples/shared-history
+```
+
+Keep the terminal open. Open the address printed after `Read-only Crafter history` (normally [http://127.0.0.1:3001](http://127.0.0.1:3001)). Under **Task history**, select one of the three runs and open **Execution logs** or **Output files**. The viewer works without an API key, MinerU or the original PDFs. It opens the snapshot separately from the history used by `npm start`. Press Ctrl+C in the terminal to close it.
+
+### Share your own history
+
+With the source website running on port 3000, open a second terminal in this branch and run the export command.
+
+```sh
 npm run history:export -- ./team.crafter-history
-
-# On the recipient's machine, after copying or unpacking the directory
-npm run history:open -- ./team.crafter-history
 ```
 
-Open `http://127.0.0.1:3001` to browse the shared tasks, read their logs and download published files. The viewer uses an in-memory task index and works without MinerU or an API key.
+This creates a new directory containing the finished tasks, their logs and published files. To select specific runs, append their full task IDs after the directory name. Append `--include-pdfs` if you also want to share the original papers. For a source server on a different address, pass `--url` followed by its URL.
 
-Export includes completed and failed tasks. To share a subset, append their task IDs to the export command. Original PDFs are optional with `--include-pdfs`. Set `--url` on export to select a source other than `http://127.0.0.1:3000`, or `--port` on open to choose another viewer port. Each export writes a new directory. To share all its files together, zip the directory and send the archive to your intended recipients.
+Zip the entire directory and send it to your teammate. After unpacking it, they can run `npm run history:open -- /path/to/team.crafter-history` from this branch. To use a viewer port other than 3001, append `--port` and the port number.
 
-## Offline demonstration
+## Run the demo
+
+Complete [Get the project](#get-the-project) once. The demo needs only Node.js and npm. From the cloned directory, run
 
 ```sh
-conda run -n crafter-web npm run demo
+npm run demo
 ```
 
-Upload [examples/sample-paper.pdf](examples/sample-paper.pdf) and select the workflow demonstration model. This mode uses explicitly labeled test fixtures. It does not call a model, extract scientific content, or implement the paper. Demonstration data is kept separately under `var/demo`.
+1. Keep the terminal open. When it prints `Crafter Web Interface`, open the address on that line in your browser (normally [http://127.0.0.1:3000](http://127.0.0.1:3000)).
+2. Look for **Connected** in the upper right and the **Demo mode** banner. Click **New task** and use **Choose a PDF** to select [examples/sample-paper.pdf](examples/sample-paper.pdf) from the cloned repository.
+3. Under **Remote API**, choose **Custom URL…** and enter `https://192.0.2.1/v1`. Enter `demo-model` for **Model name** and `demo-only` for **API key**. These are example values for the demo. Its scripts generate sample files locally without calling a model.
+4. Click **Submit task**. When the task shows **Completed**, open **Output files**. You can preview `generated_code.py` or click **Download ZIP**.
 
-## Interface readability updates
+Keep the terminal running while using the site. Press Ctrl+C to stop the demo before starting the real server on the same port.
 
-These changes were merged from the `daiheng-dev` branch in [PR #1](https://github.com/FangruLinghu/crafter-web-interface/pull/1).
+## Set up real paper processing
 
-- **Text contrast:** 63 text colors in `public/styles.css` were darkened to meet the WCAG AA contrast ratio of 4.5:1. Each color keeps its original hue. Examples are task dates, metadata labels, inactive tabs, file sizes, help text, and status badges, which previously measured 2.0–3.2:1. `--muted` changed from `#7a8683` to `#5f6b68`. White text on dark buttons is unchanged.
-- **Font sizes:** The smallest text is now 11px. Previously, text was as small as 7px. Text set at 7–10px is now 11px, and text set at 11px is now 12px.
-- **Failed count:** The summary row has a fifth **Failed** card (`#stat-failed`) next to All, Queued, Running, and Completed. On screens 600px wide or narrower, **All tasks** spans the first row, and the remaining four cards form a 2×2 grid.
-- **Demo banner:** The demo notice was two sentences with the same meaning. It is now one sentence. The text changed in `src/config.js` and in the fallback in `public/app.js`.
-- **Delete button:** The ⌫ icon is now a labeled button. It reads **Delete**, or **Withdraw** for a queued task, and has a red outline. The tooltip still explains why the button is disabled during parsing or generation.
+Start with [Get the project](#get-the-project). For real generation, obtain the separate `ptc_agent_merged` engine from your team and place it beside the cloned web repository so that `../ptc_agent_merged/requirements.txt` exists. The host also needs Conda and the MinerU weights described below. Visitors to a configured site only need a browser and their provider's API key.
 
-- **Progress stepper:** Task details now show a four-step bar: Queued → Parsing paper → Generating code → Completed. Completed steps show a check mark. The current step is highlighted and labeled *In progress*, or *Waiting* while queued. A failed task shows a red ✕ on the stage where it stopped, labeled *Stopped here*.
-  - To support this, the task database has a new nullable `failedStage` column. It records `Queued`, `Parsing`, or `Running Crafter`. `TaskStore.update` sets it automatically when a task changes to `Failed`, so every failure path records it, including timeouts, storage limits, server interruptions, and withdrawals. Later updates do not overwrite it.
-  - The database schema version is now 2. Version 1 databases gain the column automatically at startup. Tasks that failed before the upgrade have no recorded stage, so the stepper marks the last step *Failed* with the note *Stage not recorded*.
-  - Code: `src/store.js` (column, migration, recording), `public/app.js` (`stepStates` and `renderSteps`), `public/index.html` (`#task-steps`), and `public/styles.css` (`.task-steps`). The pulse animation on the current step stops when the system's reduced-motion setting is on.
+1. Prepare the engine environment. For CPU parsing, the following commands assume the engine is next to this web repository and use the MinerU version tested on macOS. Run them from the web repository root on first setup.
 
-The interface update passed the 38 web tests available at that revision. This includes a new test for `failedStage` recording and the version 1 to version 2 upgrade. Desktop and 375px phone layouts were checked in the browser in demo mode, with no horizontal overflow or clipped controls. A demo configuration with a deliberately failing generation step was used to check the stepper at each stage: queued, running, failed during generation, and completed. That run also confirmed the Failed count and the Withdraw label on a queued task.
+   ```sh
+   conda create -n ptc python=3.10 pip
+   conda run -n ptc python -m pip install -r ../ptc_agent_merged/requirements.txt 'mineru[pipeline]==2.7.6'
+   ```
 
-## Verification and deployment status
+2. Run `conda activate ptc`, then follow [CPU-only preprocessing](docs/CRAFTER_INTEGRATION.md#cpu-only-preprocessing) to download the Pipeline weights. Save the printed directory path for the next step. It should contain a `models/` folder. Run `conda deactivate` to return to the shell where npm is available.
+3. Create the local server config with `cp -n config/ptc.example.json config/server.json`. Set these fields in its `ptc` object.
 
-On macOS, MinerU 2.7.6 parsed a 12-page research PDF using the CPU Pipeline backend and shared weights. The external Crafter partitioner read 14 sections and three figures. Task publication checks the planned files against the downloadable codebase and records a complete published inventory. Text previews show a bounded sample of large files.
+   | Field | Value for CPU parsing |
+   | --- | --- |
+   | `repo` | Absolute path to your engine checkout |
+   | `condaEnv` | `ptc`, or the name of your prepared engine environment |
+   | `condaExecutable` | `conda` if it is on the server's PATH, otherwise its absolute path |
+   | `mineruDevice` | `cpu` |
+   | `mineruModelDir` | Add this field with the absolute path to the downloaded weights directory |
 
-On this paper DeepSeek planned 46 files and reached the 60-minute limit configured for that run with 18 partial files. The web interface retained the original PDF, previews and byte-checked downloads. The [acceptance record](docs/TESTING.md) includes the run times, provider failures, browser measurements and Linux recovery results. The [requirements mapping](docs/REQUIREMENTS.md) uses the identifiers in Group 8's submitted proposal.
+4. Check that the engine and MinerU can be imported, then start the server. The check prints `"ready": true` on success. If it fails, check the engine path and Conda environment from step 3.
 
-## TODO — deployment acceptance
+   ```sh
+   npm run check:ptc && npm start
+   ```
 
-- [ ] Reproduce the engine environment and model provisioning on a clean target Linux server.
-- [ ] Exercise target-Linux forced interruption and process recovery, including queue continuation.
-- [ ] Run the complete workflow on the team-managed vLLM endpoint when the service becomes available.
-- [ ] Measure representative multi-visitor responsiveness and characterize provider failure modes and run-to-run variation for the final demonstration.
+   Keep the terminal open and visit the address printed after `Crafter Web Interface` (normally [http://127.0.0.1:3000](http://127.0.0.1:3000)). When the page shows **Connected**, continue to [Submit a paper](#submit-a-paper). MinerU parses the PDF on the host CPU and the selected remote model handles code generation.
 
-## Configuration and data
+   On later visits, run `npm start` from the same directory and open the printed address again. Restart the server after changing its config.
 
-Selected defaults are configurable in `config/server.json`. Sizes use decimal bytes; durations use milliseconds.
+## Submit a paper
 
-| Setting | Default | Purpose |
-| --- | ---: | --- |
-| `maxUploadBytes` | 75,000,000 | Maximum PDF size; cannot exceed 75 MB |
-| `taskTimeoutMs` | 10,800,000 | Three hours from the start of parsing, excluding queue time |
-| `terminationGraceMs` | 5,000 | Grace period before forced termination |
-| `maxTaskBytes` | 2,000,000,000 | Per-task retained and temporary files |
-| `maxTotalBytes` | 10,000,000,000 | Application data directory |
-| `minFreeBytes` | 1,000,000,000 | Minimum remaining disk space |
-| `logMaxBytes` | 2,000,000 | Retained log size |
-| `pollIntervalMs` | 2,000 | Browser update interval |
-| `maxPreviewBytes` | 262,144 | Maximum text-preview size |
+1. Click **New task**, then choose or drop one PDF (up to 75 MB).
+2. Under **Remote API**, select the provider in **API Base URL**, then choose a **Model name** available to your account. For example, the **MiniMax (International)** preset uses `https://api.minimax.io/v1` and offers `MiniMax-M3.1-Flash`. For another OpenAI-compatible service, choose **Custom URL…** and enter its HTTPS base URL and exact model ID.
+3. Paste the provider's API key into **API key** and click **Submit task**. Paste the key itself, omitting the `Bearer` prefix. Keys are held in memory for the task.
+4. Select the run in **Task history** and open **Execution logs**. The server runs one task at a time. A queued task waits its turn, then moves through PDF parsing and code generation. You can close the browser and reopen it while the server continues running.
 
-SQLite stores metadata; task directories retain the input PDF, log, private processing files, and checked outputs. ZIP archives are generated on demand without cached archives. Automatic cleanup does not delete retained papers or results to make space. Stop the server before backing up the database and task directories together.
+## Get results and manage history
 
-Tasks do not resume automatically after restart. Unfinished tasks receive a failure explanation when safely recoverable. If surviving processes cannot be verified or stopped, execution and deletion remain blocked for administrator review. Remote reruns require the key to be entered again.
+- **Completed** means the server verified and published the expected files. Open **Output files** to preview text, download one file, or choose **Download ZIP** for all published outputs. Use **Execution logs** to see which commands the debugger actually ran. Reproducing the paper's training or evaluation results requires running the relevant experiments.
+- **Failed** shows where execution stopped. Open **Execution logs** for the error or choose **Download logs**. If any files were safely published, they appear under **Output files** as partial results.
+- To try a paper again, click **Rerun**, re-enter your API key and click **Create new task**. The new run reuses the PDF and gets its own logs and outputs. **Withdraw** removes a queued task. **Delete** permanently removes a finished task and its retained files after confirmation.
+- The server stores task history, logs and files on disk. With the supplied configs, real runs use `var/ptc/` and demo runs use `var/demo/`. Reopening the same server shows its saved history. Everyone with access to that server shares the same history and deletion controls.
 
-The server binds to loopback. For remote use, prefer an SSH tunnel or a restricted HTTPS reverse proxy. Set `publicOrigin` to the exact browser-facing HTTPS origin when using a proxy; see the integration guide. Do not expose the shared application as an unrestricted public service.
+## Reference
 
-## Tests and documentation
-
-```sh
-conda run -n crafter-web npm test
-# Use the engine environment configured as ptc.condaEnv:
-conda run -n ptc python -B -m unittest discover -s test -p 'test_ptc*.py' -v
-```
-
-Replace `ptc` with the configured engine environment name. The adapter tests use `PTC_TEST_REPO` to locate the external repository when needed.
-
-- [API reference](docs/API.md)
-- [Crafter integration](docs/CRAFTER_INTEGRATION.md)
-- [Requirements coverage](docs/REQUIREMENTS.md)
-- [Testing and acceptance](docs/TESTING.md)
-- [Changelog](CHANGELOG.md)
+[Engine integration and CPU setup](docs/CRAFTER_INTEGRATION.md) · [HTTP API](docs/API.md) · [Tests and acceptance](docs/TESTING.md)
